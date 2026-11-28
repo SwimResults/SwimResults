@@ -28,8 +28,8 @@ Set up: `scripts/ws.sh clone` · update all: `scripts/ws.sh pull` · overview: `
 - **Secrets never go into any repo** — not this one, not service repos, not the private infrastructure repo.
   Use `.env` files (gitignored) and commit `*.env.example` with empty values.
 - **Commits** use the repository owner's own git identity. Do not add AI co-author/attribution trailers.
-- Branches: `master` = production, `develop` = dev environment. CI pushes images on both. Exceptions:
-  `iosManagerApplication` has only `main`, and `AndroidApplication` has only `master`.
+- Branches: `master` = production, `develop` = dev environment. CI pushes images on both. Exception:
+  `iosManagerApplication` has only `main`.
 - Each app repo has its own `AGENTS.md` (where one exists). Read it before changing that repo.
 - API changes affect many consumers (see the "Who calls whom" tables). When changing a route or a model field,
   check every consumer listed there — including the implicit ones (Homepage, Livestreaming, DownloadPage).

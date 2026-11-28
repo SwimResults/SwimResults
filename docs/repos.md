@@ -1,7 +1,7 @@
 # Repository cheat sheet
 
 All repos: `github.com/SwimResults/<name>`, default branch `master`, `develop` deploys to the dev environment
-(exceptions: `iosManagerApplication` uses `main` only, `AndroidApplication` has only `master`).
+(exception: `iosManagerApplication` uses `main` only).
 Paths are relative to the workspace root.
 
 ## Backend (`server/`, Go 1.24, Gin, MongoDB)
