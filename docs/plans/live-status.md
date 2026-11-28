@@ -1,6 +1,6 @@
 # Plan: server-side live status (live bar, live screen, Live Activity)
 
-Status: **in progress**, step 0 done · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
+Status: **in progress**, step 0 done; steps 1–3 in review (swimresults-api#1, start-service#32, #33) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
 WebApplication, iosApplication, AndroidApplication (user-service only verified, no change expected)
 
 ## Goals
@@ -231,8 +231,10 @@ here, Android included; swimresults-api and swimresults-angular use `master`). E
 - `model/live.go`, `dto/live_status.go`, `service/live_service.go` (computation as a pure function
   `ComputeLiveStatus(now, meeting, current, next, live)`), `service/live_store.go` (collection `live`, memory + throttled
   persistence), `controller/live_controller.go`.
-- Meeting cache in `service/clients.go` (meeting by meet id, 30 s; running meetings list, 60 s).
-- `go.mod`: swimresults-api v0.6.0.
+- Meeting cache in `service/clients.go` (meeting by meet id, 30 s; event, 60 s; heats, 3 s). The running meetings
+  list (60 s) moves to step 3, where the ticker uses it.
+- `go.mod`: no bump needed; the meeting fields used are already in swimresults-api v0.3.0, and start-service
+  serves its own DTOs.
 - Unit tests (table-driven, fixed `now`): every branch above, including across midnight, across months (regression
   for the day-of-month bug), break gap just below/above 30 min, `data_delayed` cases (never changes `type`), message
   modes.
