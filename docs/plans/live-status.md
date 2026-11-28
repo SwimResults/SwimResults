@@ -294,7 +294,7 @@ here, Android included; swimresults-api and swimresults-angular use `master`). E
 ## Outcome (2026-11-28)
 
 PRs: swimresults-api #1 (v0.6.0), #2 · start-service #32, #33, release #34 (`master`) · import-service #52, #53 ·
-swimresults-angular #1 (v0.2.0) · WebApplication #137, #138 · iosApplication #9, #10 · AndroidApplication #2.
+swimresults-angular #1 (v0.2.0) · WebApplication #137, #138, #139 · iosApplication #9, #10, #11 · AndroidApplication #2.
 
 Changes from the design above:
 - start-service needed no swimresults-api bump (it serves its own DTOs; meetingapi v0.3.0 has the needed fields). The
