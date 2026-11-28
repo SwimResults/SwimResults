@@ -1,6 +1,6 @@
 # Plan: server-side live status (live bar, live screen, Live Activity)
 
-Status: **in progress**, steps 0–7 done (start-service on `master`, not deployed yet; swimresults-api `v0.6.0`, swimresults-angular `v0.2.0`); step 8 in review (AndroidApplication#2) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
+Status: **implemented** (steps 0–9 merged; deployment and manual checks open, see below) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
 WebApplication, iosApplication, AndroidApplication (user-service only verified, no change expected)
 
 ## Goals
@@ -290,6 +290,32 @@ here, Android included; swimresults-api and swimresults-angular use `master`). E
 - `docs/architecture.md`: who-calls-whom (import → start `live/…/data`, apps → `live/meet/:m`), data table (`live`).
 - Mark `heat/meet/:m/current_next` as superseded for live bars (keep for other consumers).
 - Update this plan's status.
+
+## Outcome (2026-11-28)
+
+PRs: swimresults-api #1 (v0.6.0), #2 · start-service #32, #33, release #34 (`master`) · import-service #52, #53 ·
+swimresults-angular #1 (v0.2.0) · WebApplication #137, #138 · iosApplication #9, #10 · AndroidApplication #2.
+
+Changes from the design above:
+- start-service needed no swimresults-api bump (it serves its own DTOs; meetingapi v0.3.0 has the needed fields). The
+  running meetings list moved to step 3.
+- start-service `develop` was released to `master` (#34) so the swimresults-api drift check and the v0.6.0 release
+  could pass. import-service is only on `develop`.
+- `LiveStatus.event` is a copy of meeting-service `Event` in the start spec; the apps convert it to their meeting
+  `Event` model.
+- iOS Live Activity: `live.starts_at` is a string and `live` is decoded leniently (ActivityKit decodes push payloads
+  with a default `JSONDecoder`).
+- Before the first start (`start/meet/:m/current` answers 404), all three apps show the meeting's first heat by
+  `start_estimation` (`next` of the live status, or of `current_next`), and the Live Activity / live notification can
+  be started.
+- Android: `243b454` (Gradle 9.6 / AGP) went to `develop` with #2.
+
+Open:
+- Deploy start-service (`master`) and import-service (`develop` → dev, then prod). Until then `live/meet/…` answers
+  404 and the apps fall back to `current_next` / show only "Live".
+- Manual checks once deployed: user-service broadcast logs on dev with a test meeting; an installed (old) iOS app
+  still updates; the live bar, live page and admin "Live-Bar" tool in the browser; iOS simulator and Android device.
+- App releases after the backend is deployed.
 
 ## Rollout order
 swimresults-api release → start-service (steps 2–3, deploy dev, then prod) → import-service → web → iOS and Android

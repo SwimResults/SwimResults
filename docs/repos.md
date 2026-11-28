@@ -19,7 +19,7 @@ Common to all services:
 | `server/service-core` | shared lib: `security` (auth middleware, permissions), `client` (HTTP), `misc` | – | – | Aliasify only, **no CI** |
 | `server/meeting-service` | meetings, events, files, incidents, styles, locations | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | 1 unit test |
 | `server/athlete-service` | athletes, teams, certificates | `AthleteClient`, `TeamClient` | – | none (commented out) |
-| `server/start-service` | starts, heats, results, rankings, registrations, livestream; heat notifications | `StartClient`, `HeatClient`, `DisqualificationClient`, `RankingClient` | athlete, meeting, user | 3 unit tests |
+| `server/start-service` | starts, heats, results, rankings, registrations, livestream, live status (+ Live Activity broadcasts); heat notifications | `StartClient`, `HeatClient`, `DisqualificationClient`, `RankingClient` | athlete, meeting, user | 3 unit tests |
 | `server/user-service` | users, follows, dashboards, reports, devices; APNs/FCM push | `NotificationClient` | meeting, athlete | none |
 | `server/import-service` | DSV/Lenex/PDF import, EasyWK/ALGE live timing, certificates, SSE progress | – | meeting, athlete, start, OpenAI | ~17, fixtures in `assets/` |
 | `server/admin-service` | template only (Example CRUD) | – | – | none |

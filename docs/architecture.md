@@ -85,10 +85,10 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
 
 | Consumer | meeting | athlete | start | user | import |
 |---|---|---|---|---|---|
-| WebApplication | meetings, events (+parts, livetiming, certification), files, incidents | athletes, teams, certificates, amounts | starts, results, heats (current, event_list, info), `POST heat/:id/time` | user, follow/me, dashboards, `notification/meet/:m`, reports | `easywk/v3`, `file`, `pdf_to_text` |
-| iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats | user, follow/me, notification_user (register APNs), report | – |
+| WebApplication | meetings, events (+parts, livetiming, certification), files, incidents | athletes, teams, certificates, amounts | starts, results, heats (current, current_next, event_list, info), `POST heat/:id/time`, `live/meet/:m` (admin: `PUT\|DELETE live/meet/:m/message`) | user, follow/me, dashboards, `notification/meet/:m`, reports | `easywk/v3`, `file`, `pdf_to_text` |
+| iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register APNs), report | – |
 | iosManagerApplication | meetings, events, `POST event/meet/:m/event/:n/certification` | – | heats by event, `POST heat/:id/time`, `POST heat/meet/:m/events/start_estimation_date`, `DELETE heat\|start/meet/:m/event/:e` | – | `file`, `pdf_to_text` |
-| AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats | user, follow/me, notification_user (register FCM), report | – |
+| AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register FCM), report | – |
 | ManagerApplication | meetings, events, files, incidents | – | starts, heats | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
 | Livestreaming | `event/meet/:m/event/:n` | – | `start/meet/:m/current`, `heat/meet/:m/current`, `heat/meet/:m/event/:e/info` | – | – |
 | Homepage (internal) | `GET meeting` | `GET athlete/amount` | `GET start/amount` | – | – |
@@ -101,22 +101,34 @@ Full endpoint lists with parameters, permissions and schemas: the OpenAPI specs 
 
 ### Service → service
 
-All calls use typed Go clients exported from the **target** repo's `client/` package, built on
-`service-core/client` (adds `X-Swimresults-Service: $SR_SERVICE_KEY`). The user's token is not forwarded.
+All calls use the generated Go clients of [swimresults-api](https://github.com/SwimResults/swimresults-api)
+(`go/<svc>api`, pinned in each caller's go.mod) with the header `X-Swimresults-Service: $SR_SERVICE_KEY`. The user's
+token is not forwarded.
 
-| Caller | Target (client version pinned in go.mod) | Used for | Base URL env |
+| Caller | Target (swimresults-api version) | Used for | Base URL env |
 |---|---|---|---|
-| import-service | meeting-service v0.10.0 | `event/import`, `event/meet/…`, `age_group/…` | `SR_IMPORT_MEETING_URL` |
-| import-service | athlete-service v0.4.0 | `athlete/import`, `team/import`, `certificate/import`, lookups | `SR_IMPORT_ATHLETE_URL` |
-| import-service | start-service v0.7.4 | `start/import`, `result/import`, `heat/import`, `disqualification/import`, `ranking/import`, `rank/import` | `SR_IMPORT_START_URL` |
-| start-service | athlete-service v0.3.0 | athlete by name+year, team by name | `SR_START_ATHLETE_URL` |
-| start-service | meeting-service v0.9.1 | events of a meeting | `SR_START_MEETING_URL` |
-| start-service | user-service v0.2.0 | heat-start notifications, meeting broadcasts | `SR_START_USER_URL` |
-| user-service | meeting-service v0.8.0 | meetings (cached at startup) | `SR_USER_MEETING_URL` |
-| user-service | athlete-service v0.3.0 | athletes | `SR_USER_ATHLETE_URL` |
+| import-service | meeting-service (v0.6.0) | `event/import`, `event/meet/…`, `age_group/…` | `SR_IMPORT_MEETING_URL` |
+| import-service | athlete-service (v0.6.0) | `athlete/import`, `team/import`, `certificate/import`, lookups | `SR_IMPORT_ATHLETE_URL` |
+| import-service | start-service (v0.6.0) | `start/import`, `result/import`, `heat/import`, `disqualification/import`, `ranking/import`, `rank/import`, heat start; `live/meet/:m/data` on every EasyWK/ALGE request (throttled to 1 per meeting per 10 s) | `SR_IMPORT_START_URL` |
+| start-service | athlete-service (v0.3.0) | athlete by name+year, team by name | `SR_START_ATHLETE_URL` |
+| start-service | meeting-service (v0.3.0) | events of a meeting; meeting by id and the meeting list for the live status (state, warnings, push channel; cached 30 s / 60 s) | `SR_START_MEETING_URL` |
+| start-service | user-service (v0.3.0) | heat-start notifications, live status broadcasts to Live Activities (`notification/broadcast/meeting/:m`) | `SR_START_USER_URL` |
+| user-service | meeting-service (v0.3.0) | meetings (cached at startup) | `SR_USER_MEETING_URL` |
+| user-service | athlete-service (v0.3.0) | athletes | `SR_USER_ATHLETE_URL` |
 
-athlete-, meeting- and admin-service call no other service. Note the version skew: three consumers pin three
-different meeting-service client versions.
+athlete-, meeting- and admin-service call no other service.
+
+### Live status
+
+start-service computes one live status per meeting (`GET live/meet/:m`, public) for the live bars, live screens and
+Live Activities of all apps: the status type (current heat, before start, break, day end, end) from heat times only,
+the current and next heat, the event and heat count, a manual message (REPLACE or INFO, set in the WebApplication
+admin area), the meeting's warnings and when timing data last arrived (`data_delayed` after 3 min without data while
+heats run). Apps translate and format it in Europe/Berlin. A ticker (every 20 s and after heat or message changes)
+broadcasts changes to the iOS Live Activity channel of meetings in `RUNNING`, `BREAK` or `PAUSE`; the payload keeps
+`status` for old app versions and adds `live`. Before the first start the apps show the meeting's first heat
+(`next`). `heat/meet/:m/current_next` is superseded for live bars and kept for other consumers and as the apps'
+fallback. Design and decisions: [plans/live-status.md](plans/live-status.md).
 
 ### External
 
@@ -143,7 +155,7 @@ Gravatar (Homepage), `qpdf` (import-service).
 |---|---|---|
 | MongoDB `meeting` | meeting-service | meeting, meeting_series, location, style, event, file, incident, age_group (deprecated) |
 | MongoDB `athlete` | athlete-service | athlete, team, certificate |
-| MongoDB `start` | start-service | start (incl. results/ranks), heat, disqualification, registration, ranking |
+| MongoDB `start` | start-service | start (incl. results/ranks), heat, disqualification, registration, ranking, live (per meeting: last timing data, manual live message) |
 | MongoDB `user` | user-service | user, notification_user, dashboard, widget, config, report |
 | MongoDB `import` | import-service | settings (PDF import settings) |
 | MongoDB `admin` | admin-service | example (template) |
