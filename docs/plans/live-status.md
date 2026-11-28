@@ -1,6 +1,6 @@
 # Plan: server-side live status (live bar, live screen, Live Activity)
 
-Status: **in progress**, step 0 done; steps 1–3 in review (swimresults-api#1, start-service#32, #33) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
+Status: **in progress**, step 0 done; steps 1–3 merged (start-service on `develop`; swimresults-api v0.6.0 not tagged yet, blocked by `drift (start)` until start-service `master`); step 4 in review (import-service#52) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
 WebApplication, iosApplication, AndroidApplication (user-service only verified, no change expected)
 
 ## Goals
