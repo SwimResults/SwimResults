@@ -12,7 +12,7 @@ flowchart LR
     IOS[iosApplication]
     IOSM[iosManagerApplication<br/>organizer tool]
     AND[AndroidApplication]
-    MGR[ManagerApplication<br/>Electron, ALGE timing]
+    MGR[ManagerApplication<br/>Electron, ALGE/OMEGA timing, live display]
     LIVE[Livestreaming<br/>OBS overlays, GitHub Pages]
     TIM[EasyWK / ALGE<br/>timing software]
   end
@@ -89,7 +89,7 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
 | iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register APNs), report | – |
 | iosManagerApplication | meetings, events, `POST event/meet/:m/event/:n/certification` | – | heats by event, `POST heat/:id/time`, `POST heat/meet/:m/events/start_estimation_date`, `DELETE heat\|start/meet/:m/event/:e` | – | `file`, `pdf_to_text` |
 | AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register FCM), report | – |
-| ManagerApplication | meetings, events, files, incidents | – | starts, heats | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
+| ManagerApplication | meetings, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
 | Livestreaming | `event/meet/:m/event/:n` | – | `start/meet/:m/current`, `heat/meet/:m/current`, `heat/meet/:m/event/:e/info` | – | – |
 | Homepage (internal) | `GET meeting` | `GET athlete/amount` | `GET start/amount` | – | – |
 | DownloadPage (internal) | `POST file/increment` | – | – | – | – |
