@@ -1,0 +1,165 @@
+# Plan: create and manage meetings in the ManagerApplication
+
+Status: **planned** · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
+iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
+
+## Goals
+
+1. **Managers create meetings** in the ManagerApplication. Every meeting belongs to a series (pick an existing one or
+   create one). A new iteration can be created **from a previous meeting** of the series: its data (and optionally its
+   events) is copied.
+2. **The creator gets the meeting permission automatically.** The meeting-service creates the Keycloak group
+   `/manager/events/<MEET_ID>` and adds the creator, so the `events` claim of their next token contains the meeting.
+3. **Approval by an admin.** A new meeting is `PENDING` and invisible to the public. An admin approves (or rejects) it
+   in the ManagerApplication. Only approved meetings show up in the apps.
+4. Managers only: users without the `manager` (or `admin`) realm role can't create meetings.
+
+## Current state (2026-11-30)
+
+### Keycloak (realm `swimresults`, Keycloak 22.0.1)
+- Realm roles: `admin`, `manager`, `speaker`, `private`, plus defaults. No user has `manager` directly: managers are
+  members of the group **`/manager`**, which grants the realm roles `manager` and `private`.
+- Per-meeting access: groups **`/manager/events/<MEET_ID>`** (17 today, e.g. `IESC25`, `BGF26`), each with the attribute
+  `meeting: [<MEET_ID>]`. Subgroups inherit the parent's roles, so members of a meeting group are managers too.
+- The `events` claim comes from the client scope **`manager`**: mapper `events`, type *Group Membership*,
+  `full.path=false`, multivalued, access + ID token. The claim therefore contains the **group names** of the user's
+  direct memberships (the `meeting` attribute is not read). **The group name must equal `meet_id`.**
+- Client scope `manager` is a default scope of `swimresults-pkce-client` (Web, ManagerApplication). It is **not**
+  assigned to `ios-pkce-client` or `android-pkce-client` (see Side findings).
+- Service client **`meeting-service-admin`** (confidential, service account only) exists, with `realm-management` roles
+  `manage-users`, `view-users`, `query-groups`, `query-users`, `view-realm`. Verified 2026-11-30 (token + group/user
+  reads). Credentials are kept locally in `dev/keycloak.env` (gitignored), not in any repo.
+
+### meeting-service
+- `model.Meeting`: `meet_id` (string, e.g. `IESC25`), `series_id` (optional), `iteration`, `state`
+  (`HIDDEN`, `ANNOUNCED`, …), `unpublished`, location, organizer, course, data, layout, …
+- `POST /meeting`, `PUT /meeting` (full `ReplaceOne` by `_id`), `DELETE /meeting/:id`: permission `manager`, so **any
+  manager can change or delete any meeting**. `meeting_series` POST/PUT/DELETE: also `manager`.
+- `GET /meeting…` is public and returns everything. Hiding happens only in clients: `unpublished` or state `HIDDEN`
+  (WebApplication meeting list, Homepage, iOS, Android).
+- No app calls the meeting or series write routes today (meetings are created by hand), so changing their
+  permissions breaks no consumer.
+
+### service-core/security
+- `PermissionMeeting` reads the meeting id from the path (`meet_id`, `meetid`, `meeting`), query or body and checks
+  `claims.HasEvent(id)`. Public GETs skip token parsing. `ValidateAuthorizationHeader` is exported; the service-key
+  check (`isServiceRequest`) is not.
+
+## Design
+
+### Ownership
+- **meeting-service** owns the meeting lifecycle including the Keycloak group. Meeting, group and membership are created
+  in one request with rollback in one place.
+- **service-core/keycloak**: a small, generic Keycloak admin client (client-credentials token with caching, group
+  lookup/create/delete, add user to group). Reusable by any service, but **only meeting-service gets the
+  credentials** (`SR_MEETING_KEYCLOAK_{URL,REALM,CLIENT_ID,CLIENT_SECRET}`). Missing config → creation routes answer
+  503, everything else keeps working (matches the "no defaults" convention).
+
+### Data model (meeting)
+New fields:
+
+| Field | Type | Notes |
+|---|---|---|
+| `approval` | `PENDING` \| `APPROVED` \| `REJECTED` | empty/missing = `APPROVED`, so existing meetings need **no migration** |
+| `approval_note` | string | admin's reason on rejection, shown to the creator |
+| `approved_by`, `approved_at` | string (Keycloak sub), time | set on approve/reject |
+| `created_by` | string (Keycloak sub) | set by the server from the token |
+
+`series_id` becomes **required** for new meetings (existing ones untouched). `meet_id` is validated:
+`^[A-Z0-9]{3,12}$`, unique (unique index on `meet_id`), immutable after creation.
+
+`approval` is independent of `state`/`unpublished`: those stay the organiser's own visibility controls after approval.
+
+### Visibility
+- Public lists (`GET /meeting`, `/meeting/between/…`, search) return **approved meetings only**, also for admins and
+  service-key callers, so no app list ever shows pending meetings (the WebApplication sends tokens on GETs).
+- `GET /meeting?scope=manage` (token required): all meetings the caller may manage, any approval. Admin: all.
+  Manager: meetings whose `meet_id` is in the `events` claim. Used by the ManagerApplication.
+- `GET /meeting/:id`, `/meeting/meet/:meet_id`: a non-approved meeting is returned only to admins, its managers and
+  service-key callers; otherwise 404.
+- Events, files, incidents of pending meetings are not filtered (they aren't reachable without the meeting).
+
+### API changes (spec `swimresults-api/specs/meeting.yaml`)
+
+| Route | Permission | Behaviour |
+|---|---|---|
+| `POST /meeting` | manager | Create. Server sets `approval=PENDING`, `created_by`, iteration (series max + 1 if empty). Then Keycloak (below). |
+| `POST /meeting/:id/iteration` | manager | Body `{meet_id, date_start, date_end, copy_events}`. Copies the source meeting (must be visible to the caller): series, location, organizer, course, subtitles, tags, data, layout; `iteration+1`; state `ANNOUNCED`; `warnings` empty. With `copy_events`: events without results/finished/certified flags, same numbers, parts, styles. Then like `POST /meeting`. |
+| `PUT /meeting` | meeting | `meet_id` in body must match the stored meeting of that `_id`. `approval*`, `created_by`, `meet_id` are kept from the stored document. |
+| `DELETE /meeting/:id` | manager + handler check | Admin always. Its managers only while `PENDING`/`REJECTED`. Deletes the Keycloak group if the service created it (group attribute `sr_created_by`). |
+| `PUT /meeting/:id/approval` | admin | Body `{approval: APPROVED\|REJECTED, note}`. |
+| `GET /meeting?scope=manage` | manager (checked in handler) | See Visibility. |
+| `POST /meeting_series` | manager | Unchanged. |
+| `PUT\|DELETE /meeting_series/:id` | admin | Was `manager`; a manager could rename another organiser's series. |
+
+### Creation flow (meeting-service)
+1. Validate (`meet_id` format, series exists, `meet_id` free in Mongo).
+2. Keycloak: find `/manager/events`; if a child named `<MEET_ID>` **already exists → 409** (a leftover group may have
+   other members; an admin can clean it up). Create the child group with attributes `meeting=[MEET_ID]`,
+   `sr_created_by=[sub]`. Add the creator (`sub`) to it.
+3. Insert the meeting. On failure: delete the group (best effort, logged).
+4. Response contains the meeting; the client then **refreshes its token** so the `events` claim includes the new
+   meeting (access tokens otherwise keep the old claim until they expire).
+
+Rejection keeps meeting and group so the creator can fix and resubmit (`PUT` of a `REJECTED` meeting by its manager
+sets it back to `PENDING`).
+
+### service-core additions
+- `keycloak` package: `NewAdminClient(cfg)`, `GroupByPath`, `CreateChildGroup(parentID, name, attrs)`,
+  `DeleteGroup`, `AddUserToGroup(userID, groupID)`. Token cached until shortly before expiry. Unit tests against an
+  `httptest` server.
+- `security`: `IsServiceRequest(c)` (exported), `OptionalClaims(c)` (validates the header when present, for public
+  GETs), `CanAccessMeeting(claims, meetID)`.
+
+### ManagerApplication
+- New menu entry **Meetings** (`/meetings`): list from `GET /meeting?scope=manage` with approval badge
+  (pending / approved / rejected + note).
+- **New meeting** dialog/page: choose series (or create one), then either "empty" or "from previous iteration"
+  (select a meeting of the series → prefilled form, option "copy events"). Fields: meet_id (suggested from series short
+  name + year), dates, location, organizer, course, subtitles, state.
+- **Edit meeting**: the same form for existing meetings the user manages.
+- **Approvals** (admin only, hidden otherwise): pending meetings with approve / reject (note).
+- After creating: token refresh, then select the new meeting.
+- Follows `docs/design.md` and `docs/feature-development.md`; strings in `de.json` and `en.json`.
+
+## Implementation steps
+
+### Step 0 — Prepare
+- [x] Keycloak service client `meeting-service-admin` with the roles above (done 2026-11-30).
+- [ ] infrastructure: add `SR_MEETING_KEYCLOAK_*` to the meeting-service env of dev (and later prod); secret via the
+  existing secret mechanism, never in git.
+
+### Step 1 — service-core
+`keycloak` package and `security` helpers with tests. Tag a new version.
+
+### Step 2 — swimresults-api
+Spec: new fields, routes, permissions; regenerate clients; tag.
+
+### Step 3 — meeting-service
+Bump service-core; model fields, unique index, visibility filters, creation/iteration/approval/delete flows,
+permission changes, Keycloak config. Tests for visibility and the creation rollback. `make check` in
+swimresults-api passes against the branch.
+
+### Step 4 — swimresults-angular
+Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `createMeeting`, `createIteration`,
+`setApproval`, `deleteMeeting`), series create.
+
+### Step 5 — ManagerApplication
+Meetings list, create/edit, approvals, token refresh. Tests for the form logic (meet_id suggestion, copy mapping).
+
+### Step 6 — Docs and rollout
+`docs/architecture.md` (consumers table, auth model: meeting-service → Keycloak admin API), ManagerApplication docs.
+Deploy dev, create a test meeting end to end, approve, check the apps; then prod.
+
+## Decisions (defaults chosen; change before starting)
+- Keycloak writes only in meeting-service; client code in service-core.
+- Missing `approval` = approved (no migration).
+- Admin sees pending meetings only via `scope=manage`, never in public lists.
+- Group name collision → 409 instead of reusing the group.
+- New iterations start in state `ANNOUNCED`; events copied by default.
+
+## Side findings (not part of this plan)
+- `ios-pkce-client` (both iOS apps) and `android-pkce-client` don't have the `manager` client scope, so their tokens
+  have no `events` claim: managers using the iosManagerApplication fail every `meeting`-permission check; only admins
+  work there. Fix: add `manager` as a default scope to `ios-pkce-client`.
