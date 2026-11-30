@@ -51,6 +51,7 @@ flowchart LR
   USER -->|meetings, athletes| MEET & ATH
   USER --> PUSH
   IMP --> OAI
+  MEET -->|admin API: meeting groups| KC
 
   WEB & IOS & IOSM & AND & MGR -.OIDC PKCE.-> KC
   MEET & ATH & START & USER & IMP --> MONGO
@@ -89,7 +90,7 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
 | iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register APNs), report | – |
 | iosManagerApplication | meetings, events, `POST event/meet/:m/event/:n/certification` | – | heats by event, `POST heat/:id/time`, `POST heat/meet/:m/events/start_estimation_date`, `DELETE heat\|start/meet/:m/event/:e` | – | `file`, `pdf_to_text` |
 | AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register FCM), report | – |
-| ManagerApplication | meetings, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
+| ManagerApplication | meetings (+ `meeting/manage`, `POST meeting`, `meeting/iteration/:id`, admin `meeting/approval/:id`), series, locations, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
 | Livestreaming | `event/meet/:m/event/:n` | – | `start/meet/:m/current`, `heat/meet/:m/current`, `heat/meet/:m/event/:e/info` | – | – |
 | Homepage (internal) | `GET meeting` | `GET athlete/amount` | `GET start/amount` | – | – |
 | DownloadPage (internal) | `POST file/increment` | – | – | – | – |
@@ -116,7 +117,8 @@ token is not forwarded.
 | user-service | meeting-service (v0.3.0) | meetings (cached at startup) | `SR_USER_MEETING_URL` |
 | user-service | athlete-service (v0.3.0) | athletes | `SR_USER_ATHLETE_URL` |
 
-athlete-, meeting- and admin-service call no other service.
+athlete-, meeting- and admin-service call no other service. meeting-service calls the Keycloak admin API (see Auth
+model).
 
 ### Live status
 
@@ -147,6 +149,12 @@ Gravatar (Homepage), `qpdf` (import-service).
   `meeting` (admin, or manager whose token `events` claim contains the meeting id, read from `meet_id`/`meetid`/`meeting`
   in path, query or body).
 - **Service-to-service:** shared key header `X-Swimresults-Service`.
+- **Meeting creation and review:** managers create meetings in the ManagerApplication (new or as the next iteration of
+  a series). meeting-service creates the Keycloak group `/manager/events/<meet_id>` with its service client
+  (`SR_KEYCLOAK_{URL,REALM,CLIENT_ID,CLIENT_SECRET}`, via `service-core/keycloak`) and adds the creator, so the
+  meeting id shows up in their `events` claim after the next token refresh. New meetings are `PENDING` and only
+  visible via `GET meeting/manage` (admins, their managers) until an admin approves them; an admin can revoke the
+  approval later (`REJECTED`). Missing `approval` counts as approved. Design: [plans/meeting-management.md](plans/meeting-management.md).
 - **WebApplication UI** checks OAuth *scopes* (`root`, `speaker`), not realm roles — keep in mind when changing roles.
 
 ## Data
@@ -165,7 +173,8 @@ Gravatar (Homepage), `qpdf` (import-service).
 ## Configuration conventions
 
 - Service env vars are `SR_<SVC>_*`: `SR_<SVC>_PORT`, `SR_<SVC>_MONGO_{HOST,PORT,USERNAME,PASSWORD,DATABASE}`,
-  `SR_<SVC>_<TARGET>_URL` (with trailing `/`), plus shared `SR_SERVICE_KEY`, `SR_JWT_PUBLIC_KEY`, `TZ=Europe/Berlin`.
+  `SR_<SVC>_<TARGET>_URL` (with trailing `/`), plus shared `SR_SERVICE_KEY`, `SR_JWT_PUBLIC_KEY`, `TZ=Europe/Berlin`. meeting-service also reads
+  `SR_KEYCLOAK_*` (unquoted values: Swarm `env_file` keeps quotes).
 - No service has code defaults; a missing `SR_<SVC>_PORT` exits, a missing target URL leaves a nil client.
 - Health: `GET /actuator` → `OPERATIONAL` | `DATABASE_DISCONNECTED`. Metrics: `GET /metrics` (Prometheus).
 

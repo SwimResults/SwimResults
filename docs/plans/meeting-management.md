@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **steps 1–4 done, step 5 in review** (ManagerApplication#10) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **steps 1–5 done, step 6: docs done, dev end-to-end check and prod rollout open** · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -151,7 +151,7 @@ Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `create
 `setApproval`, `deleteMeeting`), series create; also `MeetingSeriesService` and `LocationService` (list, get,
 create) for the form.
 
-### Step 5 — ManagerApplication (in review: SwimResults/ManagerApplication#10)
+### Step 5 — ManagerApplication (done: SwimResults/ManagerApplication#10)
 `#/meetings` (list, admin review panel instead of a separate page), `#/meetings/new` (`?from=<id>`), `#/meetings/:id`.
 Realm roles from the access token (`*srHasRole`); the header lists `meeting/manage` for managers so pending meetings
 can be selected. Iterations: dates +52 weeks (same weekday), meet_id = previous id with the new year. Tests for the
@@ -163,6 +163,9 @@ layout, sponsors, tags, warnings, unpublished).
 ### Step 6 — Docs and rollout
 `docs/architecture.md` (consumers table, auth model: meeting-service → Keycloak admin API), ManagerApplication docs.
 Deploy dev, create a test meeting end to end, approve, check the apps; then prod.
+Done: workspace `docs/architecture.md` (diagram, consumers, auth model, config), infrastructure
+`env.env.example` (`SR_KEYCLOAK_*`, unquoted). Open: dev end-to-end check, prod rollout (merge `develop` → `master` in
+service-core, meeting-service, swimresults-angular, ManagerApplication; prod `env.env` needs `SR_KEYCLOAK_*`).
 
 ## Decisions (defaults chosen; change before starting)
 - Keycloak writes only in meeting-service; client code in service-core.
