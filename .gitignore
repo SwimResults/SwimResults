@@ -20,3 +20,6 @@ go.work.sum
 .DS_Store
 .idea/
 .vscode/
+
+# Keycloak realm export (local reference only)
+/dev/keycloak-realm-export.json

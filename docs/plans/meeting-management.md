@@ -7,8 +7,8 @@ iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 ## Goals
 
 1. **Managers create meetings** in the ManagerApplication. Every meeting belongs to a series (pick an existing one or
-   create one). A new iteration can be created **from a previous meeting** of the series: its data (and optionally its
-   events) is copied.
+   create one). A new iteration can be created **from a previous meeting** of the series: its meeting data is copied
+   (no events, age groups, files or incidents).
 2. **The creator gets the meeting permission automatically.** The meeting-service creates the Keycloak group
    `/manager/events/<MEET_ID>` and adds the creator, so the `events` claim of their next token contains the meeting.
 3. **Approval by an admin.** A new meeting is `PENDING` and invisible to the public. An admin approves (or rejects) it
@@ -85,7 +85,7 @@ New fields:
 | Route | Permission | Behaviour |
 |---|---|---|
 | `POST /meeting` | manager | Create. Server sets `approval=PENDING`, `created_by`, iteration (series max + 1 if empty). Then Keycloak (below). |
-| `POST /meeting/:id/iteration` | manager | Body `{meet_id, date_start, date_end, copy_events}`. Copies the source meeting (must be visible to the caller): series, location, organizer, course, subtitles, tags, data, layout; `iteration+1`; state `ANNOUNCED`; `warnings` empty. With `copy_events`: events without results/finished/certified flags, same numbers, parts, styles. Then like `POST /meeting`. |
+| `POST /meeting/:id/iteration` | manager | Body `{meet_id, date_start, date_end}`. Copies the source meeting document only (must be visible to the caller): series, location, organizer, course, subtitles, tags, data, layout; `iteration+1`; state `ANNOUNCED`; `warnings` empty. No events, age groups, files or incidents. Then like `POST /meeting`. |
 | `PUT /meeting` | meeting | `meet_id` in body must match the stored meeting of that `_id`. `approval*`, `created_by`, `meet_id` are kept from the stored document. |
 | `DELETE /meeting/:id` | manager + handler check | Admin always. Its managers only while `PENDING`/`REJECTED`. Deletes the Keycloak group if the service created it (group attribute `sr_created_by`). |
 | `PUT /meeting/:id/approval` | admin | Body `{approval: APPROVED\|REJECTED, note}`. |
@@ -116,7 +116,7 @@ sets it back to `PENDING`).
 - New menu entry **Meetings** (`/meetings`): list from `GET /meeting?scope=manage` with approval badge
   (pending / approved / rejected + note).
 - **New meeting** dialog/page: choose series (or create one), then either "empty" or "from previous iteration"
-  (select a meeting of the series → prefilled form, option "copy events"). Fields: meet_id (suggested from series short
+  (select a meeting of the series → prefilled form). Fields: meet_id (suggested from series short
   name + year), dates, location, organizer, course, subtitles, state.
 - **Edit meeting**: the same form for existing meetings the user manages.
 - **Approvals** (admin only, hidden otherwise): pending meetings with approve / reject (note).
@@ -146,7 +146,7 @@ Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `create
 `setApproval`, `deleteMeeting`), series create.
 
 ### Step 5 — ManagerApplication
-Meetings list, create/edit, approvals, token refresh. Tests for the form logic (meet_id suggestion, copy mapping).
+Meetings list, create/edit, approvals, token refresh. Tests for the form logic (meet_id suggestion, prefill from the previous iteration).
 
 ### Step 6 — Docs and rollout
 `docs/architecture.md` (consumers table, auth model: meeting-service → Keycloak admin API), ManagerApplication docs.
@@ -157,7 +157,8 @@ Deploy dev, create a test meeting end to end, approve, check the apps; then prod
 - Missing `approval` = approved (no migration).
 - Admin sees pending meetings only via `scope=manage`, never in public lists.
 - Group name collision → 409 instead of reusing the group.
-- New iterations start in state `ANNOUNCED`; events copied by default.
+- New iterations start in state `ANNOUNCED`. Only the meeting document is copied: no events, age groups, files or
+  incidents.
 
 ## Side findings (not part of this plan)
 - `ios-pkce-client` (both iOS apps) and `android-pkce-client` don't have the `manager` client scope, so their tokens
