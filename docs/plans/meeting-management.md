@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **planned** · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **step 1 in review** (service-core#1) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -130,8 +130,8 @@ sets it back to `PENDING`).
 - [ ] infrastructure: add `SR_MEETING_KEYCLOAK_*` to the meeting-service env of dev (and later prod); secret via the
   existing secret mechanism, never in git.
 
-### Step 1 — service-core
-`keycloak` package and `security` helpers with tests. Tag a new version.
+### Step 1 — service-core (in review: SwimResults/service-core#1)
+`keycloak` package and `security` helpers with tests. Tag `v0.10.0` after merge.
 
 ### Step 2 — swimresults-api
 Spec: new fields, routes, permissions; regenerate clients; tag.
