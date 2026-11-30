@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **step 1 in review** (service-core#1) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **step 1 done, step 2 in review** (swimresults-api#4) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -74,7 +74,7 @@ New fields:
 ### Visibility
 - Public lists (`GET /meeting`, `/meeting/between/…`, search) return **approved meetings only**, also for admins and
   service-key callers, so no app list ever shows pending meetings (the WebApplication sends tokens on GETs).
-- `GET /meeting?scope=manage` (token required): all meetings the caller may manage, any approval. Admin: all.
+- `GET /meeting/manage` (permission `manager`): all meetings the caller may manage, any approval. Admin: all.
   Manager: meetings whose `meet_id` is in the `events` claim. Used by the ManagerApplication.
 - `GET /meeting/:id`, `/meeting/meet/:meet_id`: a non-approved meeting is returned only to admins, its managers and
   service-key callers; otherwise 404.
@@ -85,11 +85,11 @@ New fields:
 | Route | Permission | Behaviour |
 |---|---|---|
 | `POST /meeting` | manager | Create. Server sets `approval=PENDING`, `created_by`, iteration (series max + 1 if empty). Then Keycloak (below). |
-| `POST /meeting/:id/iteration` | manager | Body `{meet_id, date_start, date_end}`. Copies the source meeting document only (must be visible to the caller): series, location, organizer, course, subtitles, tags, data, layout; `iteration+1`; state `ANNOUNCED`; `warnings` empty. No events, age groups, files or incidents. Then like `POST /meeting`. |
+| `POST /meeting/iteration/:id` | manager | Body `{meet_id, date_start, date_end}`. Copies the source meeting document only (must be visible to the caller): series, location, organizer, course, subtitles, tags, data, layout; `iteration+1`; state `ANNOUNCED`; `warnings` empty. No events, age groups, files or incidents. Then like `POST /meeting`. |
 | `PUT /meeting` | meeting | `meet_id` in body must match the stored meeting of that `_id`. `approval*`, `created_by`, `meet_id` are kept from the stored document. |
 | `DELETE /meeting/:id` | manager + handler check | Admin always. Its managers only while `PENDING`/`REJECTED`. Deletes the Keycloak group if the service created it (group attribute `sr_created_by`). |
-| `PUT /meeting/:id/approval` | admin | Body `{approval: APPROVED\|REJECTED, note}`. |
-| `GET /meeting?scope=manage` | manager (checked in handler) | See Visibility. |
+| `PUT /meeting/approval/:id` | admin | Body `{approval: APPROVED\|REJECTED, note}`. |
+| `GET /meeting/manage` | manager | See Visibility. |
 | `POST /meeting_series` | manager | Unchanged. |
 | `PUT\|DELETE /meeting_series/:id` | admin | Was `manager`; a manager could rename another organiser's series. |
 
@@ -113,7 +113,7 @@ sets it back to `PENDING`).
   GETs), `CanAccessMeeting(claims, meetID)`.
 
 ### ManagerApplication
-- New menu entry **Meetings** (`/meetings`): list from `GET /meeting?scope=manage` with approval badge
+- New menu entry **Meetings** (`/meetings`): list from `GET /meeting/manage` with approval badge
   (pending / approved / rejected + note).
 - **New meeting** dialog/page: choose series (or create one), then either "empty" or "from previous iteration"
   (select a meeting of the series → prefilled form). Fields: meet_id (suggested from series short
@@ -130,11 +130,12 @@ sets it back to `PENDING`).
 - [ ] infrastructure: add `SR_MEETING_KEYCLOAK_*` to the meeting-service env of dev (and later prod); secret via the
   existing secret mechanism, never in git.
 
-### Step 1 — service-core (in review: SwimResults/service-core#1)
-`keycloak` package and `security` helpers with tests. Tag `v0.10.0` after merge.
+### Step 1 — service-core ✅ (SwimResults/service-core#1, `v0.10.0`)
+`keycloak` package and `security` helpers with tests. Read-only check against auth.swimresults.de passed.
 
-### Step 2 — swimresults-api
-Spec: new fields, routes, permissions; regenerate clients; tag.
+### Step 2 — swimresults-api (in review: SwimResults/swimresults-api#4)
+Spec: new fields, routes, permissions; regenerate clients; tag `v0.7.0` after merge. The meeting drift job stays red
+until step 3 reaches meeting-service `master`.
 
 ### Step 3 — meeting-service
 Bump service-core; model fields, unique index, visibility filters, creation/iteration/approval/delete flows,
@@ -155,7 +156,9 @@ Deploy dev, create a test meeting end to end, approve, check the apps; then prod
 ## Decisions (defaults chosen; change before starting)
 - Keycloak writes only in meeting-service; client code in service-core.
 - Missing `approval` = approved (no migration).
-- Admin sees pending meetings only via `scope=manage`, never in public lists.
+- Admin sees pending meetings only via `GET /meeting/manage`, never in public lists.
+- New routes put a static word before the id (`/meeting/iteration/:id`, `/meeting/approval/:id`), like
+  `/meeting/meet/:meet_id`; `/meeting/:id/…` would be ambiguous with it.
 - Group name collision → 409 instead of reusing the group.
 - New iterations start in state `ANNOUNCED`. Only the meeting document is copied: no events, age groups, files or
   incidents.
