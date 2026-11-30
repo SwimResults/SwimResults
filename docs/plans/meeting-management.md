@@ -156,6 +156,9 @@ create) for the form.
 Realm roles from the access token (`*srHasRole`); the header lists `meeting/manage` for managers so pending meetings
 can be selected. Iterations: dates +52 weeks (same weekday), meet_id = previous id with the new year. Tests for the
 form logic; UI checked against fixture data in both themes.
+Follow-up (meeting-service#36, swimresults-api#6 → v0.7.3): iteration is optional (absent → series max+1 or none,
+`0` = none), admins can revoke an approval (`REJECTED`), and the edit page covers all editable sub-fields (data,
+layout, sponsors, tags, warnings, unpublished).
 
 ### Step 6 — Docs and rollout
 `docs/architecture.md` (consumers table, auth model: meeting-service → Keycloak admin API), ManagerApplication docs.
