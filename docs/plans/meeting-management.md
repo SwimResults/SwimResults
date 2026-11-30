@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **steps 1–3 done, step 4 in progress** · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **steps 1–3 done, step 4 in review** (swimresults-angular#3) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -133,9 +133,11 @@ sets it back to `PENDING`).
 ### Step 1 — service-core ✅ (SwimResults/service-core#1, `v0.10.0`)
 `keycloak` package and `security` helpers with tests. Read-only check against auth.swimresults.de passed.
 
-### Step 2 — swimresults-api ✅ (SwimResults/swimresults-api#4, `v0.7.0`)
+### Step 2 — swimresults-api ✅ (SwimResults/swimresults-api#4, released as `v0.7.2`)
 Spec: new fields, routes, permissions; regenerated clients. The meeting drift job stays red until step 3 reaches
-meeting-service `master`.
+meeting-service `master`, which blocked the release of `v0.7.0`/`v0.7.1` (both tag `cc4ed43`, never on npm/Maven).
+swimresults-api#5 added a manual CI run against `develop` (`gh workflow run ci.yml --ref master -f service_ref=develop`);
+`v0.7.2` was released after it.
 
 ### Step 3 — meeting-service ✅ (SwimResults/meeting-service#35, on `develop`, deployed to dev)
 Bump service-core; model fields, unique index, visibility filters, creation/iteration/approval/delete flows,
@@ -144,9 +146,10 @@ swimresults-api passes against the branch (60 operations). Local end-to-end run 
 self-signed tokens): 42/42. Also not copied by iterations: `data.push_notification_channel`. Env vars renamed to
 `SR_KEYCLOAK_*`. Open: the real-Keycloak check on dev, done in step 6 with the ManagerApplication.
 
-### Step 4 — swimresults-angular
+### Step 4 — swimresults-angular (in review: SwimResults/swimresults-angular#3)
 Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `createMeeting`, `createIteration`,
-`setApproval`, `deleteMeeting`), series create.
+`setApproval`, `deleteMeeting`), series create; also `MeetingSeriesService` and `LocationService` (list, get,
+create) for the form. Release as `v0.3.0` after merge.
 
 ### Step 5 — ManagerApplication
 Meetings list, create/edit, approvals, token refresh. Tests for the form logic (meet_id suggestion, prefill from the previous iteration).
