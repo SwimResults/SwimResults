@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **steps 1–3 done, step 4 in review** (swimresults-angular#3) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **steps 1–4 done, step 5 in review** (ManagerApplication#10) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -146,13 +146,16 @@ swimresults-api passes against the branch (60 operations). Local end-to-end run 
 self-signed tokens): 42/42. Also not copied by iterations: `data.push_notification_channel`. Env vars renamed to
 `SR_KEYCLOAK_*`. Open: the real-Keycloak check on dev, done in step 6 with the ManagerApplication.
 
-### Step 4 — swimresults-angular (in review: SwimResults/swimresults-angular#3)
+### Step 4 — swimresults-angular ✅ (SwimResults/swimresults-angular#3, `v0.3.0`)
 Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `createMeeting`, `createIteration`,
 `setApproval`, `deleteMeeting`), series create; also `MeetingSeriesService` and `LocationService` (list, get,
-create) for the form. Release as `v0.3.0` after merge.
+create) for the form.
 
-### Step 5 — ManagerApplication
-Meetings list, create/edit, approvals, token refresh. Tests for the form logic (meet_id suggestion, prefill from the previous iteration).
+### Step 5 — ManagerApplication (in review: SwimResults/ManagerApplication#10)
+`#/meetings` (list, admin review panel instead of a separate page), `#/meetings/new` (`?from=<id>`), `#/meetings/:id`.
+Realm roles from the access token (`*srHasRole`); the header lists `meeting/manage` for managers so pending meetings
+can be selected. Iterations: dates +52 weeks (same weekday), meet_id = previous id with the new year. Tests for the
+form logic; UI checked against fixture data in both themes.
 
 ### Step 6 — Docs and rollout
 `docs/architecture.md` (consumers table, auth model: meeting-service → Keycloak admin API), ManagerApplication docs.
