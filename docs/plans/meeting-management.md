@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **steps 1–2 done, step 3 in review** (meeting-service#35) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **steps 1–3 done, step 4 in progress** · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -53,7 +53,7 @@ iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
   in one request with rollback in one place.
 - **service-core/keycloak**: a small, generic Keycloak admin client (client-credentials token with caching, group
   lookup/create/delete, add user to group). Reusable by any service, but **only meeting-service gets the
-  credentials** (`SR_MEETING_KEYCLOAK_{URL,REALM,CLIENT_ID,CLIENT_SECRET}`). Missing config → creation routes answer
+  credentials** (`SR_KEYCLOAK_{URL,REALM,CLIENT_ID,CLIENT_SECRET}`). Missing config → creation routes answer
   503, everything else keeps working (matches the "no defaults" convention).
 
 ### Data model (meeting)
@@ -127,8 +127,8 @@ sets it back to `PENDING`).
 
 ### Step 0 — Prepare
 - [x] Keycloak service client `meeting-service-admin` with the roles above (done 2026-11-30).
-- [ ] infrastructure: add `SR_MEETING_KEYCLOAK_*` to the meeting-service env of dev (and later prod); secret via the
-  existing secret mechanism, never in git.
+- [x] infrastructure: `SR_KEYCLOAK_*` in the meeting-service env of dev (done 2026-11-30).
+- [ ] the same for prod; secret via the existing secret mechanism, never in git.
 
 ### Step 1 — service-core ✅ (SwimResults/service-core#1, `v0.10.0`)
 `keycloak` package and `security` helpers with tests. Read-only check against auth.swimresults.de passed.
@@ -137,12 +137,12 @@ sets it back to `PENDING`).
 Spec: new fields, routes, permissions; regenerated clients. The meeting drift job stays red until step 3 reaches
 meeting-service `master`.
 
-### Step 3 — meeting-service (in review: SwimResults/meeting-service#35)
+### Step 3 — meeting-service ✅ (SwimResults/meeting-service#35, on `develop`, deployed to dev)
 Bump service-core; model fields, unique index, visibility filters, creation/iteration/approval/delete flows,
 permission changes, Keycloak config. Tests for visibility and the creation rollback. `make check` in
 swimresults-api passes against the branch (60 operations). Local end-to-end run (MongoDB, fake Keycloak,
-self-signed tokens): 42/42. Also not copied by iterations: `data.push_notification_channel`. Open: a real-Keycloak
-check on dev after deploy (needs Step 0 env).
+self-signed tokens): 42/42. Also not copied by iterations: `data.push_notification_channel`. Env vars renamed to
+`SR_KEYCLOAK_*`. Open: the real-Keycloak check on dev, done in step 6 with the ManagerApplication.
 
 ### Step 4 — swimresults-angular
 Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `createMeeting`, `createIteration`,
