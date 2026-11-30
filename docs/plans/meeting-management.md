@@ -1,6 +1,6 @@
 # Plan: create and manage meetings in the ManagerApplication
 
-Status: **step 1 done, step 2 in review** (swimresults-api#4) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
+Status: **steps 1–2 done, step 3 in review** (meeting-service#35) · Created 2026-11-30 · Repos: service-core, swimresults-api, meeting-service, swimresults-angular,
 ManagerApplication, infrastructure (env only). Consumers checked, no change expected: WebApplication, Homepage,
 iosApplication, AndroidApplication, Livestreaming, start-service, user-service.
 
@@ -133,14 +133,16 @@ sets it back to `PENDING`).
 ### Step 1 — service-core ✅ (SwimResults/service-core#1, `v0.10.0`)
 `keycloak` package and `security` helpers with tests. Read-only check against auth.swimresults.de passed.
 
-### Step 2 — swimresults-api (in review: SwimResults/swimresults-api#4)
-Spec: new fields, routes, permissions; regenerate clients; tag `v0.7.0` after merge. The meeting drift job stays red
-until step 3 reaches meeting-service `master`.
+### Step 2 — swimresults-api ✅ (SwimResults/swimresults-api#4, `v0.7.0`)
+Spec: new fields, routes, permissions; regenerated clients. The meeting drift job stays red until step 3 reaches
+meeting-service `master`.
 
-### Step 3 — meeting-service
+### Step 3 — meeting-service (in review: SwimResults/meeting-service#35)
 Bump service-core; model fields, unique index, visibility filters, creation/iteration/approval/delete flows,
 permission changes, Keycloak config. Tests for visibility and the creation rollback. `make check` in
-swimresults-api passes against the branch.
+swimresults-api passes against the branch (60 operations). Local end-to-end run (MongoDB, fake Keycloak,
+self-signed tokens): 42/42. Also not copied by iterations: `data.push_notification_channel`. Open: a real-Keycloak
+check on dev after deploy (needs Step 0 env).
 
 ### Step 4 — swimresults-angular
 Meeting model fields, `MeetingService` methods (`getManageableMeetings`, `createMeeting`, `createIteration`,
