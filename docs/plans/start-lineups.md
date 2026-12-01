@@ -178,6 +178,8 @@ Event page section, preview/diff, tie resolution, apply, prompt after a finished
 Done: panel, editor, proposal (ranking around the cut, tie checkboxes, changes, apply), snack bar prompt
 (`?prepare=<heat>`), `.srrules` export/import via download/file input (no IPC). Checked against api-dev data (BMSWS24,
 course set client-side only). Open: applying with a real login and the prompt after a real finish (step 8).
+Follow-up (ManagerApplication#15): rules and "Lagen je Start" moved off the event page to their own page
+`#/lineup/<event>` (sidebar "Startl.", event dropdown); the event page only links there, the prompt opens it.
 
 ### Step 7 — WebApplication (in review: SwimResults/WebApplication#141)
 Style label in start lists and results.
