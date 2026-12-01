@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **step 1 in review** (start-service#35) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–2 done** (start-service#35 on `develop`, api `v0.7.4`) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -142,15 +142,16 @@ Each step: branch from `develop` (or `master` for swimresults-api/-angular), PR,
 ### Step 0 — Plan
 This document.
 
-### Step 1 — start-service (in review: SwimResults/start-service#35)
+### Step 1 — start-service ✅ (SwimResults/start-service#35, on `develop`)
 `Start.style`, lineup route (`service.SetHeatLineup` + controller), heat creation, tests for matching, deletion,
 refusals and style validation. Check that `ImportStart` keeps `style`. PR → `develop`.
 Done: CI green; `SetHeatLineup` checked against a local MongoDB (create heat 1 from scratch, eliminate 2 of 8 in an
 imported heat, refuse to delete a start with a result). `ImportStart` also sets `style` when the import sends one.
 
-### Step 2 — swimresults-api
-Spec (`Start.style`, lineup route, request schema), regenerate clients, `make check` against start-service `develop`
-(`gh workflow run ci.yml --ref master -f service_ref=develop`), release.
+### Step 2 — swimresults-api ✅ (SwimResults/swimresults-api#7, released as `v0.7.4`)
+Spec (`Start.style`, lineup route, `HeatLineupRequest`/`HeatLineupEntry`), regenerated clients, `make check` against
+start-service `develop` (`gh workflow run ci.yml --ref master -f service_ref=develop`), released as `v0.7.4` (additive,
+patch). The scheduled drift job for start stays red until start-service `develop` reaches `master`.
 
 ### Step 3 — swimresults-angular
 `StartImpl.style`, `StartImpl.points`, `StartService.setHeatLineup`; bump `@swimresults/api`; release.
