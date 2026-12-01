@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–3 done** (start-service#35 on `develop`, api `v0.7.4`, angular `v0.3.1`) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–3 done, step 4 in review** (ManagerApplication#12) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -157,9 +157,13 @@ patch). The scheduled drift job for start stays red until start-service `develop
 `StartImpl.style`, `StartImpl.points`, `styleOr()`, `HeatLineupEntry` + `lineupEntryOf(start, {lane?, style?})`,
 `StartService.setHeatLineup`; `@swimresults/api` 0.7.4. Additive, so a patch release.
 
-### Step 4 — ManagerApplication: points module, display, manual style
+### Step 4 — ManagerApplication: points module, display, manual style (in review: SwimResults/ManagerApplication#12)
 Move points functions to `core/points/`, per-start style in the display (points + `style` column), style dropdown on
 the event page. Update `docs/display.md`.
+Done: `withStyle()`; `pointsContextOf` no longer needs an event style (events without style score only lanes with
+their own); short labels `DISPLAY.STYLE.*` (Delfin, Lagen); demo `&styles=1`; the editor re-reads the heat before
+`setHeatLineup`, so starts added meanwhile are kept; own style badge in start lists. Open: check the editor against
+real data (step 8).
 
 ### Step 5 — ManagerApplication: rule engine
 Rule model, validation, `proposeLineup` with unit tests (qualification, elimination, ties, seeding, keep lanes, style
