@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **planned, no step started** · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **step 1 in review** (meeting-service#38) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -201,6 +201,13 @@ Unit tests with `HttpTestingController` like `start.service.spec.ts`.
 ### Step 1 — meeting-service: settings store
 Model, service (`meeting_settings`, index, versioned upsert), controller with the four routes + validation, tests,
 `go vet`. PR → `develop`, CI green, merge on "next step". Ask the owner to deploy meeting-service `develop` to dev.
+
+Done: meeting-service#38 (branch `feature/meeting-settings`, CI green, not merged yet). As designed, plus: `version`
+is required in the PUT body (missing → 400), oversized data → **413**, `updated_by` = token subject or `service` for
+service-key calls, data stored compacted. List of an unknown meeting = `[]`. `go vet` reports the repo-wide unkeyed
+`bson.E` style (pre-existing); `go vet -composites=false ./...` is clean. Store test against real MongoDB:
+`SR_TEST_MONGO_URI=mongodb://localhost:27017 go test ./service/` (local `mongod` works; `--fork` is not supported on
+macOS, start it in the background instead).
 
 ### Step 2 — swimresults-api
 `specs/meeting.yaml`: the four routes (security as the other meeting routes), schemas `MeetingSettings`,
