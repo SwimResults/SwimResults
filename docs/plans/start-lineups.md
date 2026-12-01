@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–2 done** (start-service#35 on `develop`, api `v0.7.4`) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–3 done** (start-service#35 on `develop`, api `v0.7.4`, angular `v0.3.1`) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -153,8 +153,9 @@ Spec (`Start.style`, lineup route, `HeatLineupRequest`/`HeatLineupEntry`), regen
 start-service `develop` (`gh workflow run ci.yml --ref master -f service_ref=develop`), released as `v0.7.4` (additive,
 patch). The scheduled drift job for start stays red until start-service `develop` reaches `master`.
 
-### Step 3 — swimresults-angular
-`StartImpl.style`, `StartImpl.points`, `StartService.setHeatLineup`; bump `@swimresults/api`; release.
+### Step 3 — swimresults-angular ✅ (SwimResults/swimresults-angular#4, `v0.3.1`)
+`StartImpl.style`, `StartImpl.points`, `styleOr()`, `HeatLineupEntry` + `lineupEntryOf(start, {lane?, style?})`,
+`StartService.setHeatLineup`; `@swimresults/api` 0.7.4. Additive, so a patch release.
 
 ### Step 4 — ManagerApplication: points module, display, manual style
 Move points functions to `core/points/`, per-start style in the display (points + `style` column), style dropdown on
