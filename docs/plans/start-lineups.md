@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **step 0 (plan) done** · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **step 1 in review** (start-service#35) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -62,8 +62,8 @@ We build it from generic parts, without code that only this meeting uses:
   Matched → `lane` and `style` updated (athlete fields filled only if empty). Not matched → created
   (`meeting`, `event`, `heat_number` from the path). Starts of the heat that are not in the request → deleted
   (with their disqualification, like `RemoveStartById`).
-- **Refused (409)**, nothing changed: a start that would be deleted has results other than `registration`; two
-  entries with the same lane or the same athlete. 400: lane < 0, invalid style, entry without athlete id and name.
+- **Refused (409)**, nothing changed: a start that would be deleted has results other than `registration`.
+  **400**: lane < 0, invalid style, entry without athlete id and name, two entries with the same lane or athlete.
 - The heat document is created if missing (event, number, meeting), so line-ups for heats that were never imported
   show up in the apps.
 - Empty `starts` deletes all starts of the heat (subject to the results check).
@@ -142,9 +142,11 @@ Each step: branch from `develop` (or `master` for swimresults-api/-angular), PR,
 ### Step 0 — Plan
 This document.
 
-### Step 1 — start-service
+### Step 1 — start-service (in review: SwimResults/start-service#35)
 `Start.style`, lineup route (`service.SetHeatLineup` + controller), heat creation, tests for matching, deletion,
 refusals and style validation. Check that `ImportStart` keeps `style`. PR → `develop`.
+Done: CI green; `SetHeatLineup` checked against a local MongoDB (create heat 1 from scratch, eliminate 2 of 8 in an
+imported heat, refuse to delete a start with a result). `ImportStart` also sets `style` when the import sends one.
 
 ### Step 2 — swimresults-api
 Spec (`Start.style`, lineup route, request schema), regenerate clients, `make check` against start-service `develop`
