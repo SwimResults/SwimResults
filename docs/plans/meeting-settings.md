@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **step 1 in review** (meeting-service#38) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–2 done**, step 3 next · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -36,7 +36,7 @@ WebApplication#141, was still open and step 8 pending when this plan was written
   push origin vX.Y.Z`. npm shows the new `@swimresults/api` version only ~5 min later; poll `npm view @swimresults/api
   version` before bumping consumers.
 - swimresults-angular: `npm run build`, `npm test`; release by tag (`release.yml` publishes `@swimresults/angular`),
-  same npm delay. Current versions: `@swimresults/api` 0.7.4, `@swimresults/angular` 0.3.1.
+  same npm delay. Current versions: `@swimresults/api` 0.8.0, `@swimresults/angular` 0.3.1.
 - ManagerApplication: `npm run test:ci` (Karma, headless), `npx ng build --configuration development`.
   For screenshots: `npx ng serve --port 4298 --configuration test` (**test** config = api-dev; the default
   development config points at localhost and every API call fails), then drive headless Chrome over CDP
@@ -202,7 +202,7 @@ Unit tests with `HttpTestingController` like `start.service.spec.ts`.
 Model, service (`meeting_settings`, index, versioned upsert), controller with the four routes + validation, tests,
 `go vet`. PR → `develop`, CI green, merge on "next step". Ask the owner to deploy meeting-service `develop` to dev.
 
-Done: meeting-service#38 (branch `feature/meeting-settings`, CI green, not merged yet). As designed, plus: `version`
+Done: meeting-service#38, merged into `develop`. As designed, plus: `version`
 is required in the PUT body (missing → 400), oversized data → **413**, `updated_by` = token subject or `service` for
 service-key calls, data stored compacted. List of an unknown meeting = `[]`. `go vet` reports the repo-wide unkeyed
 `bson.E` style (pre-existing); `go vet -composites=false ./...` is clean. Store test against real MongoDB:
@@ -213,6 +213,14 @@ macOS, start it in the background instead).
 `specs/meeting.yaml`: the four routes (security as the other meeting routes), schemas `MeetingSettings`,
 `MeetingSettingsInfo`, `MeetingSettingsWrite`, `MeetingSettingsConflict`; `make lint`, `make check`, `make generate`,
 `make test`. PR → `master`, CI by hand with `service_ref=develop`, merge, tag (next minor/patch after 0.7.4).
+
+Done: swimresults-api#8, merged, tagged **v0.8.0** (npm, Maven, GitHub release published). Also added schema
+`AuthError` (`{error}` from the service-core middleware) as 401/403 on the four routes; tag `meeting-settings`
+(Kotlin `MeetingSettingsApi`). The `data` field is `{[key: string]: unknown}` in TS, `map[string]interface{}` in Go.
+Pitfalls: PR checks show `drift (meeting)` red until meeting-service `master` has the routes (expected), and
+`drift (start)` was already red (lineup route only on start-service `develop`); dispatch CI with `--ref <branch>` to
+check the PR branch, `--ref master` after merging (the release needs a green CI run on the tagged commit). Merging a
+PR with red checks needs the owner's explicit OK.
 
 ### Step 3 — swimresults-angular
 `MeetingSettingsService` + models + tests, bump `@swimresults/api` if models are re-used. PR → `master`, merge, tag
