@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–3 done, step 4 in review** (ManagerApplication#12) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–4 done, step 5 in review** (ManagerApplication#13) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -126,7 +126,7 @@ Building blocks (each generic, combinable):
 - **Prompt after a heat:** when a heat of a target event finishes (`TimingStateService.heatFinished`) and the rule has
   a round for a later heat that is built from it, the app shows "Lauf N nach Regel vorbereiten". Nothing is applied
   without the operator. Note: the round needs the finished heat's times in the API (the live timing push).
-- **Storage:** `lineup-rules.json` in `userData` through `main.js` (`rules:get` / `rules:set`, like the display config),
+- **Storage:** `lineup-rules.json` in `userData` through `main.js` (`lineup-rules:get` / `lineup-rules:set`, like the display config),
   with a format/version envelope. Export/import as `.srrules` (JSON).
 - **UI:** a "Startlisten-Regel" section on the event page `#/event/:event_number`: a form for the rule (rounds as
   rows), and per heat "Vorschlag berechnen" → preview with tie resolution → "Übernehmen".
@@ -157,7 +157,7 @@ patch). The scheduled drift job for start stays red until start-service `develop
 `StartImpl.style`, `StartImpl.points`, `styleOr()`, `HeatLineupEntry` + `lineupEntryOf(start, {lane?, style?})`,
 `StartService.setHeatLineup`; `@swimresults/api` 0.7.4. Additive, so a patch release.
 
-### Step 4 — ManagerApplication: points module, display, manual style (in review: SwimResults/ManagerApplication#12)
+### Step 4 — ManagerApplication: points module, display, manual style ✅ (SwimResults/ManagerApplication#12, squash-merged to `develop`)
 Move points functions to `core/points/`, per-start style in the display (points + `style` column), style dropdown on
 the event page. Update `docs/display.md`.
 Done: `withStyle()`; `pointsContextOf` no longer needs an event style (events without style score only lanes with
@@ -165,9 +165,12 @@ their own); short labels `DISPLAY.STYLE.*` (Delfin, Lagen); demo `&styles=1`; th
 `setHeatLineup`, so starts added meanwhile are kept; own style badge in start lists. Open: check the editor against
 real data (step 8).
 
-### Step 5 — ManagerApplication: rule engine
+### Step 5 — ManagerApplication: rule engine (in review: SwimResults/ManagerApplication#13)
 Rule model, validation, `proposeLineup` with unit tests (qualification, elimination, ties, seeding, keep lanes, style
 from best event, missing times), storage IPC (`main.js` + service + `docs/architecture.md` channel table).
+Done: `src/app/lineup/` (model, `ruleProblems`, `parseRulesFile`, `proposeLineup`, `toLineupEntries`, `diffLineup`),
+`LineupRulesService` (IPC `lineup-rules:get`/`set`, `lineup-rules:changed`), `LineupDataService`;
+`docs/lineup-rules.md` written now (UI section follows in step 6). Ties also cover athletes without a score at the cut.
 
 ### Step 6 — ManagerApplication: rule UI
 Event page section, preview/diff, tie resolution, apply, prompt after a finished heat. New doc
