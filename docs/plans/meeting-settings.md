@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–2 done**, step 3 next · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–2 done**, step 3 in review (swimresults-angular#5) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -225,6 +225,11 @@ PR with red checks needs the owner's explicit OK.
 ### Step 3 — swimresults-angular
 `MeetingSettingsService` + models + tests, bump `@swimresults/api` if models are re-used. PR → `master`, merge, tag
 (0.4.0: new service). Wait for npm.
+
+Done (not merged/tagged yet): swimresults-angular#5, CI green. `MeetingSettingsService` uses `HttpClient` directly,
+not `ApiService`, because `ApiService` rethrows only the body and drops the status; errors other than 404 (get →
+`null`, delete → `false`) and 409 (put → `MeetingSettingsConflict` with `current`) stay `HttpErrorResponse`, so the
+sync can tell offline (status 0) from not allowed (401/403). `@swimresults/api` 0.8.0.
 
 ### Step 4 — ManagerApplication: sync engine + start list rules
 Bump `@swimresults/angular`. `core/settings-sync/` (pure decide functions + tests, service, status component),
