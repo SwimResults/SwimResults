@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–4 done, step 5 in review** (ManagerApplication#13) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–5 done, step 6 in review** (ManagerApplication#14) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -165,16 +165,19 @@ their own); short labels `DISPLAY.STYLE.*` (Delfin, Lagen); demo `&styles=1`; th
 `setHeatLineup`, so starts added meanwhile are kept; own style badge in start lists. Open: check the editor against
 real data (step 8).
 
-### Step 5 — ManagerApplication: rule engine (in review: SwimResults/ManagerApplication#13)
+### Step 5 — ManagerApplication: rule engine ✅ (SwimResults/ManagerApplication#13, on `develop`)
 Rule model, validation, `proposeLineup` with unit tests (qualification, elimination, ties, seeding, keep lanes, style
 from best event, missing times), storage IPC (`main.js` + service + `docs/architecture.md` channel table).
 Done: `src/app/lineup/` (model, `ruleProblems`, `parseRulesFile`, `proposeLineup`, `toLineupEntries`, `diffLineup`),
 `LineupRulesService` (IPC `lineup-rules:get`/`set`, `lineup-rules:changed`), `LineupDataService`;
 `docs/lineup-rules.md` written now (UI section follows in step 6). Ties also cover athletes without a score at the cut.
 
-### Step 6 — ManagerApplication: rule UI
+### Step 6 — ManagerApplication: rule UI (in review: SwimResults/ManagerApplication#14)
 Event page section, preview/diff, tie resolution, apply, prompt after a finished heat. New doc
 `docs/lineup-rules.md`.
+Done: panel, editor, proposal (ranking around the cut, tie checkboxes, changes, apply), snack bar prompt
+(`?prepare=<heat>`), `.srrules` export/import via download/file input (no IPC). Checked against api-dev data (BMSWS24,
+course set client-side only). Open: applying with a real login and the prompt after a real finish (step 8).
 
 ### Step 7 — WebApplication
 Style label in start lists and results.
