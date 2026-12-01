@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–5 done, step 6 in review** (ManagerApplication#14) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–6 done, step 7 in review** (WebApplication#141) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -172,15 +172,17 @@ Done: `src/app/lineup/` (model, `ruleProblems`, `parseRulesFile`, `proposeLineup
 `LineupRulesService` (IPC `lineup-rules:get`/`set`, `lineup-rules:changed`), `LineupDataService`;
 `docs/lineup-rules.md` written now (UI section follows in step 6). Ties also cover athletes without a score at the cut.
 
-### Step 6 — ManagerApplication: rule UI (in review: SwimResults/ManagerApplication#14)
+### Step 6 — ManagerApplication: rule UI ✅ (SwimResults/ManagerApplication#14, on `develop`)
 Event page section, preview/diff, tie resolution, apply, prompt after a finished heat. New doc
 `docs/lineup-rules.md`.
 Done: panel, editor, proposal (ranking around the cut, tie checkboxes, changes, apply), snack bar prompt
 (`?prepare=<heat>`), `.srrules` export/import via download/file input (no IPC). Checked against api-dev data (BMSWS24,
 course set client-side only). Open: applying with a real login and the prompt after a real finish (step 8).
 
-### Step 7 — WebApplication
+### Step 7 — WebApplication (in review: SwimResults/WebApplication#141)
 Style label in start lists and results.
+Done: the tile's style column shows the start's own style; lists without one get a tag below the athlete (own line,
+so the time columns stay aligned). `@swimresults/angular` 0.3.1, `@swimresults/api` 0.7.4.
 
 ### Step 8 — Docs and rollout
 Workspace `docs/architecture.md` (new route, consumers), dev end-to-end run with a test meeting, then prod (merge
