@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–2 done**, step 3 in review (swimresults-angular#5) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–3 done**, step 4 in review (ManagerApplication#16) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -36,7 +36,7 @@ WebApplication#141, was still open and step 8 pending when this plan was written
   push origin vX.Y.Z`. npm shows the new `@swimresults/api` version only ~5 min later; poll `npm view @swimresults/api
   version` before bumping consumers.
 - swimresults-angular: `npm run build`, `npm test`; release by tag (`release.yml` publishes `@swimresults/angular`),
-  same npm delay. Current versions: `@swimresults/api` 0.8.0, `@swimresults/angular` 0.3.1.
+  same npm delay. Current versions: `@swimresults/api` 0.8.0, `@swimresults/angular` 0.4.0.
 - ManagerApplication: `npm run test:ci` (Karma, headless), `npx ng build --configuration development`.
   For screenshots: `npx ng serve --port 4298 --configuration test` (**test** config = api-dev; the default
   development config points at localhost and every API call fails), then drive headless Chrome over CDP
@@ -226,7 +226,7 @@ PR with red checks needs the owner's explicit OK.
 `MeetingSettingsService` + models + tests, bump `@swimresults/api` if models are re-used. PR → `master`, merge, tag
 (0.4.0: new service). Wait for npm.
 
-Done (not merged/tagged yet): swimresults-angular#5, CI green. `MeetingSettingsService` uses `HttpClient` directly,
+Done: swimresults-angular#5, merged, tagged **v0.4.0**. `MeetingSettingsService` uses `HttpClient` directly,
 not `ApiService`, because `ApiService` rethrows only the body and drops the status; errors other than 404 (get →
 `null`, delete → `false`) and 409 (put → `MeetingSettingsConflict` with `current`) stay `HttpErrorResponse`, so the
 sync can tell offline (status 0) from not allowed (401/403). `@swimresults/api` 0.8.0.
@@ -235,6 +235,19 @@ sync can tell offline (status 0) from not allowed (401/403). `@swimresults/api` 
 Bump `@swimresults/angular`. `core/settings-sync/` (pure decide functions + tests, service, status component),
 rules registered as first kind, status and conflict notice on the Startlisten page, i18n, docs
 (`docs/lineup-rules.md` storage section, `docs/architecture.md`). Screenshot check (light/dark). PR → `develop`.
+
+Done (not merged yet): ManagerApplication#16 (branch `feature/meeting-settings-sync`), CI green. As designed, with:
+status `syncing` instead of `uploading` (also covers downloads) and an extra `error` status; `SyncableKind` has
+`getLocal` → `{data, hasData, state}`, `sameAsLocal` (equal data is never a conflict, also after a 409),
+`localChanges` and `markSynced(meetId, version, uploaded)` (stays dirty if the data changed during the upload). Sync
+runs are serialised (a trigger during a run causes one more run). The tooltip shows "with your account / another
+account" (compares `updated_by` with the token `sub`), not the user id. New global tooltip class
+`sr-multiline-tooltip` (`src/material.scss`).
+Screenshots: the `test` configuration is an optimized build (no `ng` global), and `--optimization=false` fails the
+budgets. What works: temporarily copy `environment.test.ts` over `environment.ts`, `ng serve --configuration
+development`, restore afterwards. Set states via `ng.getComponent(app-root).settingsSync.subject('<kind>').next(...)`
+after replacing `run` with a no-op (otherwise the real sync overwrites them); ng serve may live-reload the page, so
+re-grab the handle. api-dev had **no settings routes** yet on 2026-12-01 (owner deploys meeting-service `develop`).
 
 ### Step 5 — ManagerApplication: display profiles per meeting
 Config shape + migration (tests for every migration case), effective config, window fallback, image embedding for
