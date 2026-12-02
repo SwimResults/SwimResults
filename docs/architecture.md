@@ -90,7 +90,7 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
 | iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register APNs), report | – |
 | iosManagerApplication | meetings, events, `POST event/meet/:m/event/:n/certification` | – | heats by event, `POST heat/:id/time`, `POST heat/meet/:m/events/start_estimation_date`, `DELETE heat\|start/meet/:m/event/:e` | – | `file`, `pdf_to_text` |
 | AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register FCM), report | – |
-| ManagerApplication | meetings (+ `meeting/manage`, `POST meeting`, `meeting/iteration/:id`, admin `meeting/approval/:id`), series, locations, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
+| ManagerApplication | meetings (+ `meeting/manage`, `POST meeting`, `meeting/iteration/:id`, admin `meeting/approval/:id`, `meeting/meet/:m/settings[/:kind]`), series, locations, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
 | Livestreaming | `event/meet/:m/event/:n` | – | `start/meet/:m/current`, `heat/meet/:m/current`, `heat/meet/:m/event/:e/info` | – | – |
 | Homepage (internal) | `GET meeting` | `GET athlete/amount` | `GET start/amount` | – | – |
 | DownloadPage (internal) | `POST file/increment` | – | – | – | – |
@@ -155,13 +155,18 @@ Gravatar (Homepage), `qpdf` (import-service).
   meeting id shows up in their `events` claim after the next token refresh. New meetings are `PENDING` and only
   visible via `GET meeting/manage` (admins, their managers) until an admin approves them; an admin can revoke the
   approval later (`REJECTED`). Missing `approval` counts as approved. Design: [plans/meeting-management.md](plans/meeting-management.md).
+- **Meeting settings:** `GET|PUT|DELETE meeting/meet/:m/settings[/:kind]` (permission `meeting`: admins and the
+  meeting's managers) store versioned settings documents per meeting and kind, so organisers share them between PCs.
+  The service doesn't interpret `data` (any JSON object, ≤ 8 MB); a `PUT` with a stale `version` gets 409 with the
+  stored document. Only the ManagerApplication uses them (kinds `lineup-rules`, `display`; sync in its
+  `core/settings-sync/`). Design: [plans/meeting-settings.md](plans/meeting-settings.md).
 - **WebApplication UI** checks OAuth *scopes* (`root`, `speaker`), not realm roles — keep in mind when changing roles.
 
 ## Data
 
 | Store | Owner | Contents |
 |---|---|---|
-| MongoDB `meeting` | meeting-service | meeting, meeting_series, location, style, event, file, incident, age_group (deprecated) |
+| MongoDB `meeting` | meeting-service | meeting, meeting_series, location, style, event, file, incident, meeting_settings (Manager settings per meeting and kind), age_group (deprecated) |
 | MongoDB `athlete` | athlete-service | athlete, team, certificate |
 | MongoDB `start` | start-service | start (incl. results/ranks), heat, disqualification, registration, ranking, live (per meeting: last timing data, manual live message) |
 | MongoDB `user` | user-service | user, notification_user, dashboard, widget, config, report |

@@ -17,7 +17,7 @@ Common to all services:
 | Repo | Purpose | Exported client | Calls | Tests |
 |---|---|---|---|---|
 | `server/service-core` | shared lib: `security` (auth middleware, permissions), `client` (HTTP), `misc` | – | – | Aliasify only, **no CI** |
-| `server/meeting-service` | meetings, events, files, incidents, styles, locations | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | 1 unit test |
+| `server/meeting-service` | meetings, events, files, incidents, styles, locations, Manager settings per meeting | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | unit tests (access, management, settings); settings store test with `SR_TEST_MONGO_URI` |
 | `server/athlete-service` | athletes, teams, certificates | `AthleteClient`, `TeamClient` | – | none (commented out) |
 | `server/start-service` | starts, heats, results, rankings, registrations, livestream, live status (+ Live Activity broadcasts); heat notifications | `StartClient`, `HeatClient`, `DisqualificationClient`, `RankingClient` | athlete, meeting, user | 3 unit tests |
 | `server/user-service` | users, follows, dashboards, reports, devices; APNs/FCM push | `NotificationClient` | meeting, athlete | none |

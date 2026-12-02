@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–4 done**, step 5 in review (ManagerApplication#17) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–5 done**, step 6: docs done, end-to-end test on dev open (waits for the meeting-service `develop` deploy) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -254,7 +254,7 @@ Config shape + migration (tests for every migration case), effective config, win
 upload, display kind registered, status/conflict/old-profiles hint on the Anzeige page, `main.js` envelope check
 updated, docs (`docs/display.md`, `docs/architecture.md`). Screenshot check. PR → `develop`.
 
-Done (not merged yet): ManagerApplication#17 (branch `feature/display-profiles-per-meeting`), CI green. Deviation:
+Done: ManagerApplication#17, merged into `develop`. Deviation:
 the **file** got version 2 (`DISPLAY_STORE_VERSION`, `display-store.functions.ts`), while profile sets (exports,
 server data, the effective `DisplayConfig`) stay version 1, so old `.srdisplay` files import unchanged and
 `migrateDisplayConfig` is untouched. Old profiles (`unassigned`) are shown for any meeting without own profiles; they
