@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–5 done**, step 6: docs done, end-to-end on dev: sync of rules and display profiles confirmed; offline, conflict, no-access and images still to check · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **done** (all steps; tested end-to-end on dev 2026-12-02). Everything is on `develop`; `master` not merged · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -278,3 +278,5 @@ has its own files and login; don't use the default dir while the owner's own ins
 profiles synced between both, confirmed by the owner** (meeting IESC26; both local files identical, rules v1,
 display v19 — every edit on the Anzeige page is its own version). Still open: offline edit + reconnect, conflict both
 ways, manager without the meeting ("Nur lokal"), a profile with a local image.
+**Later the same day the owner tested those too: all work.** Follow-up from the test: the Anzeige page and the display
+control now open with the last used profile per meeting on this PC (ManagerApplication#18).
