@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–3 done**, step 4 in review (ManagerApplication#16) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–4 done**, step 5 in review (ManagerApplication#17) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -236,7 +236,7 @@ Bump `@swimresults/angular`. `core/settings-sync/` (pure decide functions + test
 rules registered as first kind, status and conflict notice on the Startlisten page, i18n, docs
 (`docs/lineup-rules.md` storage section, `docs/architecture.md`). Screenshot check (light/dark). PR → `develop`.
 
-Done (not merged yet): ManagerApplication#16 (branch `feature/meeting-settings-sync`), CI green. As designed, with:
+Done: ManagerApplication#16, merged into `develop`. As designed, with:
 status `syncing` instead of `uploading` (also covers downloads) and an extra `error` status; `SyncableKind` has
 `getLocal` → `{data, hasData, state}`, `sameAsLocal` (equal data is never a conflict, also after a 409),
 `localChanges` and `markSynced(meetId, version, uploaded)` (stays dirty if the data changed during the upload). Sync
@@ -253,6 +253,16 @@ re-grab the handle. api-dev had **no settings routes** yet on 2026-12-01 (owner 
 Config shape + migration (tests for every migration case), effective config, window fallback, image embedding for
 upload, display kind registered, status/conflict/old-profiles hint on the Anzeige page, `main.js` envelope check
 updated, docs (`docs/display.md`, `docs/architecture.md`). Screenshot check. PR → `develop`.
+
+Done (not merged yet): ManagerApplication#17 (branch `feature/display-profiles-per-meeting`), CI green. Deviation:
+the **file** got version 2 (`DISPLAY_STORE_VERSION`, `display-store.functions.ts`), while profile sets (exports,
+server data, the effective `DisplayConfig`) stay version 1, so old `.srdisplay` files import unchanged and
+`migrateDisplayConfig` is untouched. Old profiles (`unassigned`) are shown for any meeting without own profiles; they
+become a meeting's own on upload (server had none) or on a change of the profile set (not on window changes). For the
+sync they count as `{serverVersion: 0, dirty: false}`, so a server document wins without a conflict prompt.
+`SyncableKind.prepareUpload` (optional) added for the image embedding (`display:embed-images`). Checked in the
+browser app with a seeded version 1 file (see the PR); not yet in Electron (image embedding of a real file) or
+against the server (api-dev still had no settings routes on 2026-12-02).
 
 ### Step 6 — Workspace docs, end-to-end on dev
 Workspace `docs/architecture.md` (new routes + consumer). With the owner, on dev (`npm run electron-build-test`, two
