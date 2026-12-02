@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **steps 1–5 done**, step 6: docs done, end-to-end test on dev open (waits for the meeting-service `develop` deploy) · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **steps 1–5 done**, step 6: docs done, end-to-end on dev: sync of rules and display profiles confirmed; offline, conflict, no-access and images still to check · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 
@@ -269,3 +269,12 @@ Workspace `docs/architecture.md` (new routes + consumer). With the owner, on dev
 PCs or two user-data dirs): change a rule and a profile on one, see it on the other within a minute; edit offline,
 reconnect, upload; provoke a conflict and resolve both ways; manager without the meeting gets "Nur lokal". Update
 this plan's status.
+
+Done so far (2026-12-02): workspace docs (`docs/architecture.md`: routes, consumer, `meeting_settings`; `docs/repos.md`).
+meeting-service `develop` deployed to dev by the owner (routes answer 401 without a token; Electron windows run with
+`webSecurity: false`, so the gateway's `access-control-allow-origin: 0` for `Origin: null` doesn't matter).
+End-to-end with two instances on one Mac (`npx electron . --user-data-dir=<dir>` per "PC"; Electron honours it, so each
+has its own files and login; don't use the default dir while the owner's own instance runs): **rules and display
+profiles synced between both, confirmed by the owner** (meeting IESC26; both local files identical, rules v1,
+display v19 — every edit on the Anzeige page is its own version). Still open: offline edit + reconnect, conflict both
+ways, manager without the meeting ("Nur lokal"), a profile with a local image.
