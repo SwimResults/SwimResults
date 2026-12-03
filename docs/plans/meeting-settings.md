@@ -1,6 +1,6 @@
 # Plan: meeting settings on the server (start list rules, display profiles)
 
-Status: **done** (all steps; tested end-to-end on dev 2026-12-02). Everything is on `develop`; `master` not merged · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
+Status: **done** (all steps; tested end-to-end on dev 2026-12-02). Backend on `master` (production) since 2026-12-03: meeting-service#39 · Created 2026-12-01 · Repos: meeting-service, swimresults-api,
 swimresults-angular, ManagerApplication, this workspace repo. No other app reads the new routes (WebApplication,
 iOS, Android, Homepage, Livestreaming, DownloadPage: no change).
 

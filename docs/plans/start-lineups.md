@@ -190,6 +190,9 @@ so the time columns stay aligned). `@swimresults/angular` 0.3.1, `@swimresults/a
 Workspace `docs/architecture.md` (new route, consumers), dev end-to-end run with a test meeting, then prod (merge
 `develop` → `master` only when asked).
 
+Prod (2026-12-03): start-service `develop` → `master` merged (start-service#36), image built, swimresults-api drift
+check against `master` green. The apps (WebApplication, ManagerApplication) are still on `develop`.
+
 ## Decisions
 - Two separate events (one per gender); the rule uses the target event's gender for points. A `gender` filter on
   `from` is not needed now.
