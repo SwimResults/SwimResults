@@ -104,12 +104,12 @@ Android ignore `hidden`). Logic in `content/files/files.functions.ts` (tested).
 
 | # | Repo | Change | PR |
 |---|---|---|---|
-| 1 | meeting-service | routes, storage, tests (unit + local MongoDB + signed JWTs: other meeting's manager 403) | feature/file-management → develop |
-| 2 | swimresults-api | spec + regenerated packages; release v0.9.0 | feature/file-management → master |
-| 3 | swimresults-angular | `FileService` management methods; release v0.5.0 | feature/file-management → master |
-| 4 | ManagerApplication | page; bump `@swimresults/angular` to 0.5.0 after step 3 is released | feature/file-management → develop |
-| 5 | DownloadPage | Apache deny on `file_mount`, attachment for active types | feature/safe-uploads → master |
-| 6 | infrastructure | volume + `SR_MEETING_FILES_DIR` for meeting_service (dev and prod) | feature/meeting-file-uploads → master |
+| 1 | meeting-service | routes, storage, tests (unit + local MongoDB + signed JWTs: other meeting's manager 403) | meeting-service#40 |
+| 2 | swimresults-api | spec + regenerated packages; release v0.9.0 | swimresults-api#9 |
+| 3 | swimresults-angular | `FileService` management methods; release v0.5.0 | swimresults-angular#6 |
+| 4 | ManagerApplication | page; bump `@swimresults/angular` to 0.5.0 after step 3 is released | ManagerApplication#28 (draft) |
+| 5 | DownloadPage | Apache deny on `file_mount`, attachment for active types | DownloadPage#2 |
+| 6 | infrastructure | volume + `SR_MEETING_FILES_DIR` for meeting_service (dev and prod) | infrastructure#1 |
 
 Rollout: 5 before 1 reaches production (the hardening must be live before organisers can upload). 1 and 6 together
 on dev, then test 4 with `npm run electron-build-test` against api-dev. Not verified locally: the DownloadPage change
