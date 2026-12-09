@@ -5,7 +5,7 @@
 #   docker compose -f dev/docker-compose.yml up --build meeting    # one service (+ mongo)
 #
 # Gateway:  http://localhost:8090/<svc>/v1/...   (like https://api.swimresults.de/<svc>/v1/...)
-# Direct:   meeting :8089, athlete :8083, start :8087, import :8091, user :8085, admin :8093
+# Direct:   meeting :8089, athlete :8083, start :8087, import :8091, user :8085, admin :8093, download :8095
 #           (meeting/athlete/start/import match WebApplication's environment.ts dev ports)
 # MongoDB:  localhost:27017, no auth, one database per service (like prod)
 #
@@ -45,8 +45,21 @@ services:
       SR_MEETING_MONGO_HOST: mongo
       SR_MEETING_MONGO_PORT: 27017
       SR_MEETING_MONGO_DATABASE: meeting
-      SR_MEETING_FILES_DIR: /app/assets/files   # organiser uploads (file/meet/:m/:id/upload)
-    volumes: [files:/app/assets/files]
+      SR_MEETING_DOWNLOAD_URL: http://download/   # organiser uploads are stored by the DownloadPage
+
+  # download.swimresults.de: serves the files volume and stores organiser uploads for meeting-service.
+  # Locally request files with another Host than localhost: curl -H 'Host: download.test' localhost:8095/<path>
+  download:
+    build: { context: ../client/DownloadPage }
+    hostname: download
+    ports: ["8095:80"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SR_MEETING_URL: http://meeting-service:8080
+    volumes: [files:/var/www/html/file_mount]
 
   athlete:
     <<: *go-service

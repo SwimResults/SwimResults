@@ -7,6 +7,6 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -o /app/service . && mkdir -p /app/logs
+RUN go build -o /usr/local/bin/sr-service . && mkdir -p /app/logs   # not /app/service: every repo has a service/ package there
 EXPOSE 8080
-CMD ["/app/service"]
+CMD ["sr-service"]

@@ -116,9 +116,10 @@ token is not forwarded.
 | start-service | user-service (v0.3.0) | heat-start notifications, live status broadcasts to Live Activities (`notification/broadcast/meeting/:m`) | `SR_START_USER_URL` |
 | user-service | meeting-service (v0.3.0) | meetings (cached at startup) | `SR_USER_MEETING_URL` |
 | user-service | athlete-service (v0.3.0) | athletes | `SR_USER_ATHLETE_URL` |
+| meeting-service | DownloadPage (plain HTTP, no generated client) | store and delete organiser uploads: `PUT\|DELETE _internal/files.php` | `SR_MEETING_DOWNLOAD_URL` |
 
-athlete-, meeting- and admin-service call no other service. meeting-service calls the Keycloak admin API (see Auth
-model).
+athlete- and admin-service call no other service. meeting-service calls only the DownloadPage (uploads) and the
+Keycloak admin API (see Auth model).
 
 ### Live status
 
@@ -162,8 +163,9 @@ Gravatar (Homepage), `qpdf` (import-service).
   `core/settings-sync/`). Design: [plans/meeting-settings.md](plans/meeting-settings.md).
 - **Files of a meeting:** `GET|POST file/meet/:m`, `PUT|DELETE file/meet/:m/:id`, `POST file/meet/:m/:id/upload`
   (permission `meeting`, the record must belong to the meeting) let organisers manage the file list in the
-  ManagerApplication (`#/files`). Uploads (≤ 50 MB, allowlisted types) are written by meeting-service to
-  `<files volume>/<meet_id>/uploads/<file id>/<name>` (`SR_MEETING_FILES_DIR`) and served by the DownloadPage like any
+  ManagerApplication (`#/files`). Uploads (≤ 50 MB, allowlisted types) are checked by meeting-service and stored by
+  the **DownloadPage** (internal `PUT|DELETE _internal/files.php`, service key) at `/uploads/<meet_id>/<file id>/<name>`,
+  so meeting-service stays stateless (no volume, any host). The DownloadPage serves them like any
   other file. Design: [plans/file-management.md](plans/file-management.md).
 - **WebApplication UI** checks OAuth *scopes* (`root`, `speaker`), not realm roles — keep in mind when changing roles.
 
@@ -178,7 +180,7 @@ Gravatar (Homepage), `qpdf` (import-service).
 | MongoDB `import` | import-service | settings (PDF import settings) |
 | MongoDB `admin` | admin-service | example (template) |
 | MySQL `sr_website` | Homepage | blog, quizzes, quiz_sessions, quiz_results |
-| Files volume | import-service, meeting-service, DownloadPage, SFTP | `files/<MEETING>/…` (protocols, lists, import uploads, club FTP uploads; organiser uploads in `<MEETING>/uploads/<file id>/`) |
+| Files volume | import-service, DownloadPage, SFTP | `files/<MEETING>/…` (protocols, lists, import uploads, club FTP uploads); `files/uploads/<MEETING>/<file id>/` organiser uploads, written by the DownloadPage for meeting-service |
 
 ## Configuration conventions
 

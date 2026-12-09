@@ -17,7 +17,7 @@ Common to all services:
 | Repo | Purpose | Exported client | Calls | Tests |
 |---|---|---|---|---|
 | `server/service-core` | shared lib: `security` (auth middleware, permissions), `client` (HTTP), `misc` | – | – | Aliasify only, **no CI** |
-| `server/meeting-service` | meetings, events, files (+ organiser uploads into the files volume, `SR_MEETING_FILES_DIR`), incidents, styles, locations, Manager settings per meeting | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | unit tests (access, management, settings); settings store test with `SR_TEST_MONGO_URI` |
+| `server/meeting-service` | meetings, events, files (+ organiser uploads, stored by the DownloadPage: `SR_MEETING_DOWNLOAD_URL`), incidents, styles, locations, Manager settings per meeting | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | unit tests (access, management, settings); settings store test with `SR_TEST_MONGO_URI` |
 | `server/athlete-service` | athletes, teams, certificates | `AthleteClient`, `TeamClient` | – | none (commented out) |
 | `server/start-service` | starts, heats, results, rankings, registrations, livestream, live status (+ Live Activity broadcasts); heat notifications | `StartClient`, `HeatClient`, `DisqualificationClient`, `RankingClient` | athlete, meeting, user | 3 unit tests |
 | `server/user-service` | users, follows, dashboards, reports, devices; APNs/FCM push | `NotificationClient` | meeting, athlete | none |
@@ -37,7 +37,7 @@ user-service `SR_APNS_URL`, `config/apns/*`, `config/fcm/private_key.json`.
 | `client/AndroidApplication` | Kotlin, Compose, Retrofit/Gson, AppAuth, FCM | Android Studio (Gradle wrapper scripts missing) · `assembleDebug`, `test` | generated `de.swimresults:swimresults-api` (Maven); typealiases in `app/src/main/java/de/swimresults/swimresults/data/model`, clients in `data/network/{NetworkModule,SwimResultsApis}.kt` | AppAuth PKCE | none |
 | `client/ManagerApplication` | Electron 35 + Angular 20; desktop tool for ALGE/OMEGA/manual live timing, imports and the configurable live display (projector/LED wall, see its `docs/display.md`) | `npm run build` then `npm start` · `npm run make-win32` | `@swimresults/angular` services and models; app-only code in `src/app/core/{model,service}` | angular-oauth2-oidc PKCE (`swimresults-pkce-client`) | build.yml → Windows release on `v*` tags |
 | `client/Homepage` | PHP 8.5 / Apache, MySQL | `docker compose up` (port 4300) | `src/php/helper/client_*.php` (assoc arrays) | none | main.yml → ghcr image |
-| `client/DownloadPage` | PHP 8.5 / Apache | `docker build .` | inline in `src/index.php` | none | main.yml → ghcr image |
+| `client/DownloadPage` | PHP 8.5 / Apache; serves the files volume, stores organiser uploads (`_internal/files.php`) | `docker build .` | inline in `src/index.php` | none | main.yml → ghcr image |
 | `client/Livestreaming` | static HTML/jQuery (OBS overlays) | open `src/stream-ui/index.html` | `src/stream-ui/js/{api,models}.js` | none | GitHub Pages, no CI |
 
 ## Other org repos (not cloned here)

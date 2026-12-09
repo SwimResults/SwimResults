@@ -1,6 +1,6 @@
 # Plan: file management and uploads in the ManagerApplication
 
-Status: **merged, awaiting deploy and end-to-end test on dev** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
+Status: **reworked: uploads stored by the DownloadPage, in review** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
 ManagerApplication, DownloadPage, infrastructure (private), this workspace repo. Working agreement, commands and
 pitfalls as in [meeting-settings.md](meeting-settings.md#for-a-fresh-session-read-this-first).
 
@@ -25,28 +25,40 @@ themselves**. The DownloadPage keeps serving every file, and the apps keep worki
 
 ## Design
 
-### Where uploads go: meeting-service writes into the files volume
+### Where uploads go: the DownloadPage stores them, meeting-service stays stateless
 
-meeting-service owns the records, so it also takes the bytes: the volume is mounted into it
-(`SR_MEETING_FILES_DIR=/app/assets/files`, same host directory as import-service and the DownloadPage), and an
-upload writes
+First version (merged, never deployed): meeting-service mounted the files volume and wrote uploads itself. Reverted
+after review: it tied the most central service (all apps, start- and user-service depend on it) to the host with the
+files directory, and the microservice stacks have no placement constraints, so on a second host Swarm could have
+started it where the directory is empty, with no error.
+
+Now the **DownloadPage** is the file store. It already has the volume, is pinned to the data node
+(`node.labels.data_main==1`) and serves the files. meeting-service checks permission, type, size, name and content,
+then sends the bytes over the internal network:
 
 ```
-<files>/<meet_id>/uploads/<file id>/<sanitized name>      → path "/<meet_id>/uploads/<id>/<name>"
+Manager ──multipart──▶ meeting-service ──PUT _internal/files.php?path=…  (service key)──▶ DownloadPage
+                        (checks, record)                                                  └▶ file_mount/uploads/<meet_id>/<file id>/<name>
+apps ──https://download.swimresults.de/uploads/<meet_id>/<file id>/<name>──▶ DownloadPage (counter → meeting-service)
 ```
 
-- **Why not import-service** (it already has the volume): uploading would then be two calls to two services with
-  no shared transaction, and deleting a record couldn't remove its file. meeting-service can update the record and
-  the file together and check the meeting.
-- **Why not object storage (S3/MinIO)**: the DownloadPage, SFTP and import-service all work on the volume; one more
-  storage system for a few hundred files per year isn't worth it.
-- **One directory per record**: names stay readable (the browser shows them), never collide, and the service only
-  ever deletes inside directories it created; SFTP and import files are never touched.
-- **Names** are reduced to `[A-Za-z0-9._-]` (umlauts transliterated): iOS builds `URL(string:)` from the path
-  without encoding and would crash on spaces.
-- Files are written to a temp file, `chmod 0644` (Apache runs as www-data), renamed, and the record is updated; the
-  previous upload is removed only after the database update succeeded.
-- No volume configured → upload answers `503`, everything else works (local dev, other environments).
+- `PUT /_internal/files.php?path=/uploads/<meet>/<id>/<name>` (body = file, `Content-Length`, ≤ 50 MB, allowlist,
+  name without leading dot) and `DELETE ?dir=/uploads/<meet>/<id>&keep=<name>`; key from `SR_UPLOAD_KEYS` (prod and
+  dev service key). Writes only inside `file_mount/uploads/`.
+- **Top-level `uploads/`** instead of `<meet>/uploads/`: the Go services write the volume as root, Apache runs as
+  www-data. The container's start script makes only `file_mount/uploads` writable for www-data; meeting folders
+  created by import-service stay untouched.
+- One directory per record keeps names readable and unique; replacing or deleting never touches SFTP or import
+  files. Names are reduced to `[A-Za-z0-9._-]` (iOS builds `URL(string:)` from the path without encoding).
+- meeting-service: `SR_MEETING_DOWNLOAD_URL` + `SR_SERVICE_KEY`; without them upload answers 503, an unreachable
+  DownloadPage 502 (record unchanged). Behind a `FileStore` interface, so object storage (S3) can replace the
+  DownloadPage store later without touching routes or apps.
+- **Dev:** there is only a production DownloadPage, and dev and prod already share the files directory. The prod
+  DownloadPage joins `sr_development_services` and accepts the dev key, so the dev meeting-service stores uploads
+  there too. Dev uploads are downloadable but not counted (the DownloadPage reports downloads to prod
+  meeting-service).
+- **Why not object storage now:** import-service, the DownloadPage and SFTP all work on the volume; moving them is a
+  separate plan. This design keeps the volume in the services that already had it.
 
 ### API (meeting-service, permission `meeting`)
 
@@ -58,9 +70,11 @@ upload writes
 | `DELETE /file/meet/:meet_id/:id` | record + its upload directory |
 | `POST /file/meet/:meet_id/:id/upload` | multipart `file` ≤ 50 MB (gateway limit) → `path`, `extension`, `existing = true`, `url` cleared |
 
+- The old `POST|PUT /file` and `DELETE /file/:id` (any manager, any meeting, no client used them) are **removed**
+  (API v0.10.0, breaking for generated clients). One controller and one service file for files.
 - New paths instead of re-permissioning `POST|PUT /file`: `meeting` permission needs the meeting id in the path
   (service-core reads `meet_id`), and every route checks that the record belongs to that meeting, so a manager of
-  meeting A can't edit B's files by id. The old routes stay as they were (see open points).
+  meeting A can't edit B's files by id.
 - Two calls for a new uploaded file (create, then upload) on purpose: a record without a file is the existing
   "announced" state. Organisers can announce the results before the meet and upload them with one click from the
   list during the meet; a failed upload leaves a consistent announced entry.
@@ -102,33 +116,37 @@ Android ignore `hidden`). Logic in `content/files/files.functions.ts` (tested).
 
 ## Steps
 
-| # | Repo | Change | PR |
+First round (merged 2026-12-09, not deployed): meeting-service#40, swimresults-api#9 (v0.9.0),
+swimresults-angular#6 (v0.5.0), ManagerApplication#28, DownloadPage#2, infrastructure#1.
+
+Second round (DownloadPage as file store, cleanup):
+
+| # | Repo | Change | Branch |
 |---|---|---|---|
-| 1 | meeting-service | routes, storage, tests (unit + local MongoDB + signed JWTs: other meeting's manager 403) | meeting-service#40 |
-| 2 | swimresults-api | spec + regenerated packages; release v0.9.0 | swimresults-api#9 |
-| 3 | swimresults-angular | `FileService` management methods; release v0.5.0 | swimresults-angular#6 |
-| 4 | ManagerApplication | page; bump `@swimresults/angular` to 0.5.0 after step 3 is released | ManagerApplication#28 (draft) |
-| 5 | DownloadPage | Apache deny on `file_mount`, attachment for active types | DownloadPage#2 |
-| 6 | infrastructure | volume + `SR_MEETING_FILES_DIR` for meeting_service (dev and prod) | infrastructure#1 |
+| 1 | DownloadPage | `_internal/files.php`, start script for `file_mount/uploads` | feature/internal-file-store → master |
+| 2 | meeting-service | `FileStore` → DownloadPage, no volume; one file controller; old write routes removed | feature/file-store-download-page → develop |
+| 3 | swimresults-api | old operations removed, upload path, 502; release v0.10.0 | feature/file-cleanup → master |
+| 4 | ManagerApplication | upload path layout, 502 message (library unchanged) | feature/file-upload-paths → develop |
+| 5 | infrastructure | meeting-service without volume, `SR_MEETING_DOWNLOAD_URL`; DownloadPage `SR_UPLOAD_KEYS`, dev network | feature/uploads-via-download-page → master |
+| 6 | workspace | dev stack: DownloadPage service, Go image fix; docs | master |
 
-Done 2026-12-09: all merged (services and apps on `develop`, DownloadPage and infrastructure on `master`);
-`@swimresults/api` 0.9.0 and `@swimresults/angular` 0.5.0 released; ManagerApplication uses 0.5.0. Next: the owner
-deploys DownloadPage (prod) and the dev microservices stack (volume + `SR_MEETING_FILES_DIR`), then test step 4 on
-api-dev.
+Verified locally (Docker): the DownloadPage image (PHP lint; store endpoint: key, path, type, length checks; files
+0644 www-data; prune), the DownloadPage#2 hardening (PDF inline, HTML-as-PDF and `.lef` as attachment, `/file_mount/`
+403, PHP in the volume never runs), meeting-service + MongoDB + DownloadPage container end to end (upload, replace,
+download counted, delete, other meeting's manager 403, DownloadPage down → 502), and the dev compose stack with
+service-name addressing. Not verified: Swarm DNS `sr_web_productive_download` across stacks and the dev network
+attachment; check after deploying.
 
-Rollout: 5 before 1 reaches production (the hardening must be live before organisers can upload). 1 and 6 together
-on dev, then test 4 with `npm run electron-build-test` against api-dev. Not verified locally: the DownloadPage change
-(no PHP/Docker on the dev machine); check on dev that `https://download…/<meet>/<file>` still downloads, that
-`/file_mount/…` answers 403, and that a `.lef` downloads.
+Rollout: deploy the DownloadPage (prod web stack, with `SR_DEV_SERVICE_KEY` in its `.env` if the dev key differs)
+before or together with meeting-service; the upload route answers 502 until the DownloadPage store is reachable.
 
 ## Open points
 
-- The old `POST|PUT /file`, `DELETE /file/:id` still allow any manager to change any meeting's files. No client uses
-  them; remove them or switch them to `admin` once the Manager is released.
-- dev and prod mount the **same** host files directory (as import-service already does): dev uploads land next to
-  production files. Directories are per record id, so nothing collides, but deleting on dev only removes dev uploads.
+- dev and prod share the files directory; dev uploads are stored by the prod DownloadPage (see above).
 - service-core's `meeting` permission reads the whole request body into memory to look for a meeting id, so an
-  upload is buffered once (≤ 50 MB, gateway limit). Acceptable for a few organisers; a streaming check would need a
-  service-core change.
+  upload is buffered once (≤ 50 MB, gateway limit), then streamed to the DownloadPage. A streaming check would need
+  a service-core change.
 - Orphans: a record deleted directly in MongoDB leaves its upload directory behind.
-- iOS/Android fallback for custom names (see above).
+- iOS/Android fallback for custom names.
+- Object storage (S3) for all files, so no service depends on a host directory: separate plan; `FileStore` is the
+  seam in meeting-service.
