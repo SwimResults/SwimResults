@@ -1,6 +1,6 @@
 # Plan: file management and uploads in the ManagerApplication
 
-Status: **reworked: uploads stored by the DownloadPage; merged and released, waiting for deploy** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
+Status: **done: deployed and working on prod; ManagerApplication released as 1.0.0** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
 ManagerApplication, DownloadPage, infrastructure (private), this workspace repo. Working agreement, commands and
 pitfalls as in [meeting-settings.md](meeting-settings.md#for-a-fresh-session-read-this-first).
 
