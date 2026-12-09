@@ -1,6 +1,6 @@
 # Plan: file management and uploads in the ManagerApplication
 
-Status: **reworked: uploads stored by the DownloadPage, in review** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
+Status: **reworked: uploads stored by the DownloadPage; merged and released, waiting for deploy** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
 ManagerApplication, DownloadPage, infrastructure (private), this workspace repo. Working agreement, commands and
 pitfalls as in [meeting-settings.md](meeting-settings.md#for-a-fresh-session-read-this-first).
 
@@ -119,7 +119,8 @@ Android ignore `hidden`). Logic in `content/files/files.functions.ts` (tested).
 First round (merged 2026-12-09, not deployed): meeting-service#40, swimresults-api#9 (v0.9.0),
 swimresults-angular#6 (v0.5.0), ManagerApplication#28, DownloadPage#2, infrastructure#1.
 
-Second round (DownloadPage as file store, cleanup):
+Second round (DownloadPage as file store, cleanup; merged 2026-12-09, not deployed): DownloadPage#3,
+meeting-service#41, swimresults-api#10 (v0.10.0), ManagerApplication#29, infrastructure#2.
 
 | # | Repo | Change | Branch |
 |---|---|---|---|
