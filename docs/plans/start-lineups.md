@@ -180,6 +180,11 @@ Done: panel, editor, proposal (ranking around the cut, tie checkboxes, changes, 
 course set client-side only). Open: applying with a real login and the prompt after a real finish (step 8).
 Follow-up (ManagerApplication#15): rules and "Lagen je Start" moved off the event page to their own page
 `#/lineup/<event>` (sidebar "Startl.", event dropdown); the event page only links there, the prompt opens it.
+Follow-up (ManagerApplication#27, 2026-12-09): a round can read a heat of **any event**: `from: {heat, event?}`
+(without `event` = the target event, so the format stays version 1). Only a heat of the target event must be an earlier
+one; heats of other events are scored with that event's style and gender, and the prompt fires after any source heat.
+No service change (the lineup route and the settings store don't look at the rule). Same PR: tables scroll sideways
+(`.table-scroll`).
 
 ### Step 7 — WebApplication (in review: SwimResults/WebApplication#141)
 Style label in start lists and results.
