@@ -45,6 +45,8 @@ services:
       SR_MEETING_MONGO_HOST: mongo
       SR_MEETING_MONGO_PORT: 27017
       SR_MEETING_MONGO_DATABASE: meeting
+      SR_MEETING_FILES_DIR: /app/assets/files   # organiser uploads (file/meet/:m/:id/upload)
+    volumes: [files:/app/assets/files]
 
   athlete:
     <<: *go-service
@@ -97,6 +99,7 @@ services:
       SR_IMPORT_START_URL: http://start-service:8080/
       SR_IMPORT_ATHLETE_URL: http://athlete-service:8080/
       SR_IMPORT_MEETING_URL: http://meeting-service:8080/
+    volumes: [files:/app/assets/files]
 
   admin:
     <<: *go-service
@@ -112,3 +115,4 @@ services:
 
 volumes:
   mongo-data:
+  files:      # shared files volume (prod: /home/konrad/data/swimresults/files), as served by the DownloadPage

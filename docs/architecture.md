@@ -90,7 +90,7 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
 | iosApplication | meetings, events (+parts), incidents | athletes, teams, certificates, `POST athlete/meet/:m/id_list` | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register APNs), report | – |
 | iosManagerApplication | meetings, events, `POST event/meet/:m/event/:n/certification` | – | heats by event, `POST heat/:id/time`, `POST heat/meet/:m/events/start_estimation_date`, `DELETE heat\|start/meet/:m/event/:e` | – | `file`, `pdf_to_text` |
 | AndroidApplication | meetings, events (+parts), incidents | athletes, teams (+search) | starts, results, heats, `live/meet/:m` | user, follow/me, notification_user (register FCM), report | – |
-| ManagerApplication | meetings (+ `meeting/manage`, `POST meeting`, `meeting/iteration/:id`, admin `meeting/approval/:id`, `meeting/meet/:m/settings[/:kind]`), series, locations, events, files, incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
+| ManagerApplication | meetings (+ `meeting/manage`, `POST meeting`, `meeting/iteration/:id`, admin `meeting/approval/:id`, `meeting/meet/:m/settings[/:kind]`), series, locations, events, files (+ `file/meet/:m[/:id[/upload]]`), incidents | – | starts, heats (info, current_next), `live/meet/:m` (display breaks) | user (me) | `alge` (ALGE live timing), `file` + SSE progress |
 | Livestreaming | `event/meet/:m/event/:n` | – | `start/meet/:m/current`, `heat/meet/:m/current`, `heat/meet/:m/event/:e/info` | – | – |
 | Homepage (internal) | `GET meeting` | `GET athlete/amount` | `GET start/amount` | – | – |
 | DownloadPage (internal) | `POST file/increment` | – | – | – | – |
@@ -160,6 +160,11 @@ Gravatar (Homepage), `qpdf` (import-service).
   The service doesn't interpret `data` (any JSON object, ≤ 8 MB); a `PUT` with a stale `version` gets 409 with the
   stored document. Only the ManagerApplication uses them (kinds `lineup-rules`, `display`; sync in its
   `core/settings-sync/`). Design: [plans/meeting-settings.md](plans/meeting-settings.md).
+- **Files of a meeting:** `GET|POST file/meet/:m`, `PUT|DELETE file/meet/:m/:id`, `POST file/meet/:m/:id/upload`
+  (permission `meeting`, the record must belong to the meeting) let organisers manage the file list in the
+  ManagerApplication (`#/files`). Uploads (≤ 50 MB, allowlisted types) are written by meeting-service to
+  `<files volume>/<meet_id>/uploads/<file id>/<name>` (`SR_MEETING_FILES_DIR`) and served by the DownloadPage like any
+  other file. Design: [plans/file-management.md](plans/file-management.md).
 - **WebApplication UI** checks OAuth *scopes* (`root`, `speaker`), not realm roles — keep in mind when changing roles.
 
 ## Data
@@ -173,7 +178,7 @@ Gravatar (Homepage), `qpdf` (import-service).
 | MongoDB `import` | import-service | settings (PDF import settings) |
 | MongoDB `admin` | admin-service | example (template) |
 | MySQL `sr_website` | Homepage | blog, quizzes, quiz_sessions, quiz_results |
-| Files volume | import-service, DownloadPage, SFTP | `files/<MEETING>/…` (protocols, lists, import uploads, club FTP uploads) |
+| Files volume | import-service, meeting-service, DownloadPage, SFTP | `files/<MEETING>/…` (protocols, lists, import uploads, club FTP uploads; organiser uploads in `<MEETING>/uploads/<file id>/`) |
 
 ## Configuration conventions
 
@@ -193,6 +198,8 @@ Gravatar (Homepage), `qpdf` (import-service).
 - start-service `POST heat/:id/time` uses the `meeting` permission but has no meeting id in path, query or body.
   The check therefore always fails for managers, and only admins can edit heat times (WebApplication, iosManagerApplication).
 - WebApplication dev JWT interceptor only matches `localhost:8090`; its direct-port dev URLs get no token (use the local gateway).
+- iOS and Android translate `StorageFile.name` as a key only; custom names from the ManagerApplication show as the raw
+  key (iOS) or "Datei" (Android). The WebApplication falls back to the name.
 - Livestreaming relies on fields such as `results[].result_type` values `livetiming_result`/`registration`,
   `heat.start_at/finished_at`, `event.style.name`, `event.final.is_final`; Homepage relies on `athlete/amount` and
   `start/amount` returning a bare JSON integer.
