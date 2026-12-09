@@ -1,6 +1,6 @@
 # Plan: file management and uploads in the ManagerApplication
 
-Status: **implemented, in review** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
+Status: **merged, awaiting deploy and end-to-end test on dev** (2026-12-09). Repos: meeting-service, swimresults-api, swimresults-angular,
 ManagerApplication, DownloadPage, infrastructure (private), this workspace repo. Working agreement, commands and
 pitfalls as in [meeting-settings.md](meeting-settings.md#for-a-fresh-session-read-this-first).
 
@@ -110,6 +110,11 @@ Android ignore `hidden`). Logic in `content/files/files.functions.ts` (tested).
 | 4 | ManagerApplication | page; bump `@swimresults/angular` to 0.5.0 after step 3 is released | ManagerApplication#28 (draft) |
 | 5 | DownloadPage | Apache deny on `file_mount`, attachment for active types | DownloadPage#2 |
 | 6 | infrastructure | volume + `SR_MEETING_FILES_DIR` for meeting_service (dev and prod) | infrastructure#1 |
+
+Done 2026-12-09: all merged (services and apps on `develop`, DownloadPage and infrastructure on `master`);
+`@swimresults/api` 0.9.0 and `@swimresults/angular` 0.5.0 released; ManagerApplication uses 0.5.0. Next: the owner
+deploys DownloadPage (prod) and the dev microservices stack (volume + `SR_MEETING_FILES_DIR`), then test step 4 on
+api-dev.
 
 Rollout: 5 before 1 reaches production (the hardening must be live before organisers can upload). 1 and 6 together
 on dev, then test 4 with `npm run electron-build-test` against api-dev. Not verified locally: the DownloadPage change
