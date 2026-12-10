@@ -112,13 +112,16 @@ No heats or starts — DSV definition files don't have them.
 **Result file** (`Wettkampfergebnisliste`):
 1. Events whose Ausübung isn't `GL` (full stroke) are skipped entirely.
 2. Every `VEREIN` → `team/import`.
-3. Every `PNERGEBNIS` (individual result; **relay results `STERGEBNIS` are not imported**), skipping
+3. Every `PNERGEBNIS` (individual result), skipping
    `GrundDerNichtwertung = AB` (withdrawn) and filtered events:
    `athlete/import` → `start/import` (with `AthleteMeetingId` = Veranstaltungs-ID, `Rank`, `Certified`, no
    heat/lane) → either `disqualification/import` (`NA`→`dns`, `AU`→`dnf`, `ZU`→`time`, else `disqualified`;
    announcement time = Unix 0) or `result/import` with type `result_list`.
 4. Every `PNZWISCHENZEIT` → `result/import` type `lap` on the start found in-memory by
    (AthleteMeetingId, event).
+5. Relays: every `STERGEBNIS` → `start/import` (`is_relay`, name `<n>. Mannschaft` from the relay number, team
+   by DSV club number or name, `AthleteMeetingId` = relay ID, `Rank`) → disqualification or `result_list`; every
+   `STZWISCHENZEIT` → `lap`.
 Ranks per age group are **not** imported from DSV (only the overall `Rank`).
 The first error aborts the whole import.
 
@@ -148,8 +151,9 @@ Order:
      `registration`, every split as `lap`, swim time as `result_list`. With feature `disqualification`:
      status `DSQ/DNS/DNF/SICK/WDR` → `disqualified/dns/dnf/sick/withdrawn`, reason = comment.
    - An athlete error is logged and that athlete is abandoned; the import continues.
-   - Then relays: each relay `ENTRY` → `start/import` with `IsRelay`, name = relay name, plus `registration`
-     time. **Relay results, relay positions and relay ranks are not imported.**
+   - Then relays, sequentially, through the same entry/result helpers as athletes (`is_relay`, no athlete).
+     Nameless EasyWK relays are named `<n>. Mannschaft` (`lenexRelayNames`); a club exporting the same
+     (number, gender) twice gets the next free number. Relay positions (swimmers) are not imported.
 
 Feature flags actually checked: `event`, `heat`, `result`, `disqualification`. Teams, athletes, age groups,
 entries/starts are imported regardless (`age_group`/`start` in the model comment do nothing).
@@ -160,6 +164,10 @@ No structure — a string-splitting parser configured per meeting (`model/import
 the struct comments and in `importer/pdf_importer_test.go`; fixtures in `assets/*.pdf`). It is tuned to EasyWK
 PDF output in German (`Wettkampf`, `Lauf`, `Bahn`, `Meldezeit`, `disqualifiziert` …). If the text
 extraction of a new PDF differs, adapt the **settings**, not the code, where possible.
+
+Relays: `4x50` → relay distance `4x50`, distance 200; start lists drop EasyWK's `(X)` from
+`1. Mannschaft (X)`; result lists hide the relay number of `1. 1. Mannschaft…` from the rank walker
+(`protectRelayNumbers`) and key `once_per_event` by relay and team.
 
 Behaviour shared by both: errors on one item are logged and the item skipped (`continue`), apart from
 unparsable event numbers/distances in the start list, which abort. `SR_NO_IMPORT` set → **dry run for PDF
@@ -211,14 +219,18 @@ Used by `start/import`, `result/import`, `rank/import` and `disqualification/imp
 1. `_id` given → that start (error if missing).
 2. Requires `meeting` + `event`.
 3. `heat_number != 0` → (meeting, event, heat, lane). Start lists always hit this.
-4. Requires `athlete_name` + `athlete_year` **from here on** — a relay or open-year start without heat/lane
-   fails with "missing arguments".
+4. Relays continue below. Others require `athlete_name` + `athlete_year` from here on: an athlete start
+   with year "Offen" (0) and without heat/lane fails with "missing arguments".
 5. `athlete_meeting_id != 0` → (meeting, event, athlete_meeting_id). DSV.
 6. (meeting, event, year, name regex or alias regex). PDF result lists, Lenex results.
 7. athlete-service `GetAthleteByNameAndYear` → (meeting, event, athlete ID).
 
 Names are used **as regexes** without escaping, and the matching is "contains", so `Max Müller` also matches
 `Max Müller-Lüdenscheidt`.
+
+Relays (`is_relay`) skip steps 4–7: after the heat/lane lookup they are matched by (meeting, event, exact
+`athlete_name`, team id — also the id athlete-service resolves for `athlete_team_name` — or team name). That's
+why every importer names nameless relays `<n>. Mannschaft` (`importer.relayName`), like EasyWK's PDFs.
 
 `ImportStart`:
 - Not found → requires `athlete_team_name`; fills `athlete` (non-relay) via athlete lookup by name+year and
@@ -246,12 +258,8 @@ recomputed from the year range: **`min_age` is the youngest (highest) birth year
 ## Pitfalls and known bugs
 
 - **Failures are silent to the HTTP caller.** Always look at import-service stdout or the SSE log.
-- Ranks on a **newly created** start: `AddStart` does not copy `Ranks[].Ranking._id` into `ranking_id`
-  (`addOrUpdateRanksInStart` runs only on update). Lenex results whose start didn't exist yet (no entry
-  in the file) get ranks without a ranking ID; a second import of the same file fixes it.
 - Lenex athlete workers mutate `stats` without synchronisation — counters in the report can be off; the data
   isn't affected.
-- Lenex relay errors are logged with the wrong `err` variable (`err` instead of `err3`/`err4`).
 - Global team/athlete matching by name regex: short or generic team names ("SV") match the wrong team; regex
   metacharacters in names (`(`, `+`) break lookups.
 - `ImportHeat` checks `StartEstimation` instead of `StartAt` for the `start_at` midnight guard.
