@@ -20,6 +20,7 @@ Set up: `scripts/ws.sh clone` · update all: `scripts/ws.sh pull` · overview: `
 
 - Architecture, call graph, auth, data: [docs/architecture.md](docs/architecture.md)
 - Per-repo build/run/test commands and code layout: [docs/repos.md](docs/repos.md)
+- File imports (DSV, Lenex, PDF) across import- and start-service: [docs/imports.md](docs/imports.md)
 - Run the backend locally: [dev/docker-compose.yml](dev/docker-compose.yml) → gateway on `http://localhost:8090/<svc>/v1/`
 - Production/dev deployment: `infrastructure/README.md` (private)
 
