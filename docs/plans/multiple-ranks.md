@@ -1,6 +1,6 @@
 # Plan: several ranks per start (age groups and other rankings)
 
-Status: **planned** · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
+Status: **step 1 in review** (start-service#39) · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
 swimresults-angular, WebApplication, ManagerApplication, iosApplication, AndroidApplication. Check: Livestreaming
 (`src/stream-ui/results.html`, `summary.html`), Homepage, DownloadPage.
 
@@ -63,7 +63,8 @@ group but not in its ranking.
 
 ## Design
 
-- `Start.Rank` stays: the best place over all rankings (sorting, old clients, PDF imports).
+- `Start.Rank` stays: the best place over all rankings (sorting, old clients, PDF imports). start-service sets it
+  from `ranks` whenever a start has ranks with a place, so importers don't need to compute it.
 - `Start.Ranks[]`: `{rank, ranking_id}`; `rank = 0` means "in this ranking, no place" (DSQ/DNS/WDR, Lenex
   `place=-1`), so the start still appears in that group.
 - `ranking_id` is part of the JSON. The `ranking` object is dropped from responses (clients get rankings from
@@ -73,8 +74,9 @@ group but not in its ranking.
 - `Ranking.ordering`: position in the file (Lenex `AGEGROUP` order, DSV `WERTUNG` order), used for display order.
 - Rankings without a name get one derived from years and gender when created (e.g. "Jahrgänge 2011–2015",
   "Jahrgang 2015 und älter", "Offen").
-- Ranking matching: `lenex_id` → `dsv_id` → `name` → ages, the latter **only if gender matches and neither side
-  has a different name**.
+- Ranking matching: `lenex_id` → `dsv_id` → `name` → ages. Name and ages only for a compatible gender (unknown
+  matches all) and non-contradicting ids; ages only if the import has no name or the existing ranking has none of
+  its own (empty or derived). A rank's ranking is resolved without the ages step.
 
 `GET /start/meet/:m/event/:e/results`, per ranking in `ordering`:
 - If any start of the event has a rank for this ranking: the group contains exactly those starts, sorted by that
