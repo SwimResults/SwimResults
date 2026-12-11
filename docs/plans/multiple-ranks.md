@@ -1,6 +1,6 @@
 # Plan: several ranks per start (age groups and other rankings)
 
-Status: **steps 1–3 done** (start-service#39 and import-service#57 on develop, swimresults-api v0.11.0) · **step 4 in review** (swimresults-angular#7, release v0.6.0) · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
+Status: **steps 1–3 done** (start-service#39 and import-service#57 on develop, swimresults-api v0.11.0) · step 4 merged, swimresults-angular v0.6.0 tagged (npm publish pending) · **step 5 in progress** · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
 swimresults-angular, WebApplication, ManagerApplication, iosApplication, AndroidApplication. Check: Livestreaming
 (`src/stream-ui/results.html`, `summary.html`), Homepage, DownloadPage.
 
@@ -103,7 +103,8 @@ group but not in its ranking.
    - `docs/imports.md`: rank handling.
 4. **swimresults-angular**: models.
 5. **WebApplication / ManagerApplication**: event results use server places when `ranked`, else compute from times as
-   today (resolves the TODO); start detail shows all places ("1. Juniorenwertung · 4. 2009 und älter").
+   today (resolves the TODO). Showing all places of one start (e.g. on its tile: "1. Juniorenwertung · 4. 2009 und
+   älter") is left for later: it needs the event's rankings next to each start.
 6. **iosApplication / AndroidApplication**: same after package bump.
 7. **Livestreaming**: check `results.html`/`summary.html` use of `rank`.
 
