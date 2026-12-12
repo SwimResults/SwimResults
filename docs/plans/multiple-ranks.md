@@ -1,6 +1,6 @@
 # Plan: several ranks per start (age groups and other rankings)
 
-Status: **steps 1–3 done** (start-service#39 and import-service#57 on develop, swimresults-api v0.11.0) · step 4 done (swimresults-angular v0.6.0) · **step 5 in review** (WebApplication#142, ManagerApplication#32) · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
+Status: **steps 1–3 done and in production** (start-service#39/#40, import-service#57/#58 on master, swimresults-api v0.11.0) · step 4 done (swimresults-angular v0.6.0) · **step 5**: WebApplication in production (#142, #144, release #143), ManagerApplication#32 in review · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
 swimresults-angular, WebApplication, ManagerApplication, iosApplication, AndroidApplication. Check: Livestreaming
 (`src/stream-ui/results.html`, `summary.html`), Homepage, DownloadPage.
 
