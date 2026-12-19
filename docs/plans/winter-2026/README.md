@@ -48,7 +48,7 @@ Status: `open` · `in progress` · `review` · `done`
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **S0** Urgent security fixes | open | The section "Do first" in `infrastructure/docs/security-findings.md`. | Fixed on `master` and deployed by the owner |
+| **S0** Urgent security fixes | review | The section "Do first" in `infrastructure/docs/security-findings.md`. PRs: start-service#43, Homepage#88, import-service#59, swimresults-api#12. Open: merge, release, owner steps. | Fixed on `master` and deployed by the owner |
 | **B1** Finish open work | open | See "Left over from earlier plans" below. Resolve and merge ManagerApplication#32, do steps 6 and 7 of [multiple-ranks](../multiple-ranks.md), check what is really deployed and correct the status lines of the older plans. Put all local checkouts back on their default working branch, stop tracking `.DS_Store` and `xcuserdata`, and list stale branches for the owner to delete. | No open PR of ours, `scripts/ws.sh status` clean, plan status lines true |
 | **B2** Green CI | open | swimresults-api: the daily run fails on many days; on Dec 19 the download of the openapi-generator jar failed (cache or retry it). iosApplication: the last runs on `develop` and `master` fail because no simulator matches the configured destination. | Both pipelines green, swimresults-api for 3 days in a row |
 | **I1** Feature ideas | open | **Owner:** write all ideas into [ideas.md](ideas.md). Rough notes are enough. | List is in before phase 1, additions possible until T1 |
