@@ -1,0 +1,134 @@
+# Plan: winter 2026 improvements
+
+Status: **not started** · Created 2026-12-20 · Repos: all
+
+Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
+quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
+
+## Starting a task
+
+Every task below is one fresh agent session, started in the workspace root with:
+
+> Read docs/plans/winter-2026/README.md and do task **A2**.
+
+## Rules for every session
+
+- Read [AGENTS.md](../../../AGENTS.md) and this file first, then the `AGENTS.md` of the repo you change, if it has one.
+- Do only the task you were given. Put anything else you notice into the findings, don't fix it on the side.
+- **This repo is public.** Security problems go only into `infrastructure/docs/security-findings.md` (private repo).
+  Don't describe an unfixed vulnerability here, in a public PR, an issue or a commit message.
+- Only one session at a time may change a given repo. Analysis tasks change no code and can run in parallel.
+- Work on a feature branch with a PR into `develop` (`master` for swimresults-api, swimresults-angular, service-core,
+  infrastructure, DownloadPage and Livestreaming; `main` for iosManagerApplication). Merging to production, deploying
+  and changes on the server are the owner's decision.
+- Commit as the owner's git identity, without AI attribution.
+- At the end, update the task's status in this file, commit it, and tell the owner what is left for them.
+
+## Order
+
+Dates are a suggestion. They slip without harm, the order matters more.
+
+| Phase | When | Tasks | Result |
+|---|---|---|---|
+| 0 Clean start | Dec 20–22 | S0, B1, B2, **I1 (owner)** | urgent fixes live, no half-finished work, ideas written down |
+| 1 Analysis | Dec 22–27 | A1–A9 | one findings file per area, no code changes |
+| 2 Decide | Dec 28 | T1 | ranked backlog, chosen by the owner |
+| 3 Updates | Dec 28 – Jan 2 | U1–U8 | supported versions everywhere |
+| 4 Fixes and features | Jan 2–8 | X…, F… (defined in T1) | the chosen backlog items |
+| 5 Release | Jan 9–10 | R1 | production and app releases, docs current |
+
+Updates come before features, so features are built once, on the new versions. If time runs out, phase 4 shrinks;
+phase 5 doesn't.
+
+## Tasks
+
+Status: `open` · `in progress` · `review` · `done`
+
+### Phase 0: clean start
+
+| Task | Status | What to do | Done when |
+|---|---|---|---|
+| **S0** Urgent security fixes | open | The section "Do first" in `infrastructure/docs/security-findings.md`. | Fixed on `master` and deployed by the owner |
+| **B1** Finish open work | open | See "Left over from earlier plans" below. Resolve and merge ManagerApplication#32, do steps 6 and 7 of [multiple-ranks](../multiple-ranks.md), check what is really deployed and correct the status lines of the older plans. Put all local checkouts back on their default working branch, stop tracking `.DS_Store` and `xcuserdata`, and list stale branches for the owner to delete. | No open PR of ours, `scripts/ws.sh status` clean, plan status lines true |
+| **B2** Green CI | open | swimresults-api: the daily run fails on many days; on Dec 19 the download of the openapi-generator jar failed (cache or retry it). iosApplication: the last runs on `develop` and `master` fail because no simulator matches the configured destination. | Both pipelines green, swimresults-api for 3 days in a row |
+| **I1** Feature ideas | open | **Owner:** write all ideas into [ideas.md](ideas.md). Rough notes are enough. | List is in before phase 1, additions possible until T1 |
+
+### Phase 1: analysis (no code changes)
+
+Each task writes `findings/<task>.md` in the format below. Look at correctness, error handling, performance, missing
+tests, dead code, outdated dependencies and usability. Also read [ideas.md](ideas.md) and note what the code means for
+each idea that touches the area (what exists already, what is in the way, rough size).
+
+| Task | Status | Area | Look especially at |
+|---|---|---|---|
+| **A1** | open | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
+| **A2** | open | start-service | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
+| **A3** | open | import-service | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
+| **A4** | open | meeting-, athlete-, user-, admin-service | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
+| **A5** | open | WebApplication, swimresults-angular | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
+| **A6** | open | ManagerApplication | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
+| **A7** | open | iosApplication, iosManagerApplication | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
+| **A8** | open | AndroidApplication | Feature gaps compared with iOS, error handling, missing Gradle wrapper scripts and CI |
+| **A9** | open | Homepage, DownloadPage, Livestreaming, StatusPage, OfflinePage | Hand-written API models, whether the status page shows anything real |
+
+Findings format, most important first:
+
+```markdown
+| ID | Finding | Where | Type | Impact | Effort | Suggestion |
+|---|---|---|---|---|---|---|
+| A2-1 | One sentence: what goes wrong, and when | file:line | bug / performance / test / cleanup / UX | high / medium / low | S / M / L | One sentence |
+```
+
+Effort: S = part of a session, M = one session, L = needs its own plan. Mark anything not confirmed in the code as
+"unconfirmed".
+
+### Phase 2: decide
+
+| Task | Status | What to do | Done when |
+|---|---|---|---|
+| **T1** Triage, together with the owner | open | Merge all findings, the private security findings, the leftovers below and the ideas into one ranked list. Remove duplicates, propose an order, and go through it with the owner: do now, later, or never. Ask about unclear ideas. Then write the chosen items into phase 4 as tasks (X = fix, F = feature), each with repos, goal, dependencies and "done when". Every L item gets its own plan in `docs/plans/`. | Owner has agreed to the phase 4 list |
+
+### Phase 3: updates
+
+Each task: first the newest patch versions, merge, then the major version as a separate PR. Read the migration guides
+and check the current versions when you start.
+
+| Task | Status | What to do | Depends on |
+|---|---|---|---|
+| **U1** Safety net | open | CI for service-core, iosManagerApplication and AndroidApplication. Dependabot alerts and grouped updates in all repos. Update the GitHub Actions (checkout v3, setup-go v3, setup-node v3 are in use). | B2 |
+| **U2** Go | open | service-core first, then all services: Go 1.24 → current, Gin, Mongo driver, service-core v0.10.0, swimresults-api clients. Decide on Mongo driver v2 from the A2–A4 findings. | U1 |
+| **U3** swimresults-angular | open | Angular 20 → the newest major that all dependencies support, then release. | U1 |
+| **U4** WebApplication | open | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. | U3 |
+| **U5** ManagerApplication | open | Same Angular version, Electron 35 → current, electron-forge. Test with real or replayed timing data. Changes to the Electron security model are a separate task from T1. | U3, A6 |
+| **U6** AndroidApplication | open | Libraries, swimresults-api v0.6.0 → current. | U1, B1 |
+| **U7** iOS apps | open | Swift packages, deployment targets, Swift 6 mode if A7 recommends it. | B1, A7 |
+| **U8** Server software | open | Keycloak, databases and the other images; details in the private repo. Prepared on dev by an agent, run on production **by the owner**, after a backup that was restored once as a test. | A1 |
+
+### Phase 4: fixes and features
+
+Filled in by T1.
+
+### Phase 5: release
+
+| Task | Status | What to do | Done when |
+|---|---|---|---|
+| **R1** Release | open | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. | Owner has merged, deployed and submitted the apps |
+
+## Left over from earlier plans
+
+- [multiple-ranks](../multiple-ranks.md): ManagerApplication#32 has merge conflicts; steps 6 (iOS, Android) and 7
+  (Livestreaming check) are open.
+- [live-status](../live-status.md): deployment and manual checks are listed as open.
+- [meeting-management](../meeting-management.md): end-to-end check on dev and production rollout are listed as open.
+- [start-lineups](../start-lineups.md): status still says "in review".
+- [file-management](../file-management.md): iOS and Android don't show custom file names; object storage for files.
+- [architecture.md](../../architecture.md#known-contract-drift-to-be-fixed-via-shared-specs): only admins can edit heat
+  times, because the permission check for managers always fails.
+- Started in code but unfinished: following teams (user-service), offline cache in the Android app.
+- WebApplication#83 (only a single rank supported) is probably solved by multiple-ranks: check and close.
+
+## Questions for the owner
+
+1. When is the next meeting that uses SwimResults live? Nothing is deployed to production in the week before it, and
+   the dates above move accordingly.
+2. How long does this run? The dates assume about three weeks.
