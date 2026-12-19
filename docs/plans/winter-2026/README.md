@@ -125,7 +125,7 @@ Filled in by T1.
 - [architecture.md](../../architecture.md#known-contract-drift-to-be-fixed-via-shared-specs): only admins can edit heat
   times, because the permission check for managers always fails.
 - Started in code but unfinished: following teams (user-service), offline cache in the Android app.
-- Homepage: the new SRM page (Homepage#87) is live with the S0 release, but the owner isn't happy with it yet. Rework it;
+- Homepage: the new SRM page (Homepage#87) goes live with the S0 release, but the owner isn't happy with it yet. Rework it;
   ask the owner what is missing before starting.
 - WebApplication#83 (only a single rank supported) is probably solved by multiple-ranks: check and close.
 
