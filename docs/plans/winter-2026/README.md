@@ -48,7 +48,7 @@ Status: `open` · `in progress` · `review` · `done`
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **S0** Urgent security fixes | review | The section "Do first" in `infrastructure/docs/security-findings.md`. PRs: start-service#43, Homepage#88, import-service#59, swimresults-api#12. Open: merge, release, owner steps. | Fixed on `master` and deployed by the owner |
+| **S0** Urgent security fixes | review | The section "Do first" in `infrastructure/docs/security-findings.md`. PRs: start-service#43, Homepage#88, import-service#59, swimresults-api#12. All merged and released to `master`. Open: deployment and owner steps. | Fixed on `master` and deployed by the owner |
 | **B1** Finish open work | open | See "Left over from earlier plans" below. Resolve and merge ManagerApplication#32, do steps 6 and 7 of [multiple-ranks](../multiple-ranks.md), check what is really deployed and correct the status lines of the older plans. Put all local checkouts back on their default working branch, stop tracking `.DS_Store` and `xcuserdata`, and list stale branches for the owner to delete. | No open PR of ours, `scripts/ws.sh status` clean, plan status lines true |
 | **B2** Green CI | open | swimresults-api: the daily run fails on many days; on Dec 19 the download of the openapi-generator jar failed (cache or retry it). iosApplication: the last runs on `develop` and `master` fail because no simulator matches the configured destination. | Both pipelines green, swimresults-api for 3 days in a row |
 | **I1** Feature ideas | open | **Owner:** write all ideas into [ideas.md](ideas.md). Rough notes are enough. | List is in before phase 1, additions possible until T1 |
@@ -125,6 +125,8 @@ Filled in by T1.
 - [architecture.md](../../architecture.md#known-contract-drift-to-be-fixed-via-shared-specs): only admins can edit heat
   times, because the permission check for managers always fails.
 - Started in code but unfinished: following teams (user-service), offline cache in the Android app.
+- Homepage: the new SRM page (Homepage#87) is live with the S0 release, but the owner isn't happy with it yet. Rework it;
+  ask the owner what is missing before starting.
 - WebApplication#83 (only a single rank supported) is probably solved by multiple-ranks: check and close.
 
 ## Questions for the owner
