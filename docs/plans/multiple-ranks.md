@@ -112,4 +112,9 @@ group but not in its ranking.
 
 Production check 2026-12-20: the results of IESC26 (Dec 12–13) come back with `ranked: true` and the imported places.
 
-No data migration: existing `ranks` already store `ranking_id`; existing DSV starts get correct ranks on re-import.
+Data migration: `ranks` need none (they already store `ranking_id`; existing DSV starts get correct ranks on
+re-import). **Rankings do:** meetings imported before June 2026 only have `age_group` entries in meeting-service, so
+`/results` returns `null` for them (found 2026-12-20: 23 meetings, IESC19 to SESM26). start-service
+`migrations/2026-12-age-groups-to-rankings.js` copies them once to `ranking` and turns the year bounds around (old:
+`min_age` = oldest birth year, now: youngest); dry run by default. Status: written and tested locally, **not run on
+dev or production yet**. The migrated groups are `ranked: false`. ESS23F has neither and needs a re-import.
