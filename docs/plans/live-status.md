@@ -1,6 +1,6 @@
 # Plan: server-side live status (live bar, live screen, Live Activity)
 
-Status: **implemented** (steps 0–9 merged; deployment and manual checks open, see below) · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
+Status: **done: backend in production** (checked 2026-12-20), iOS app 1.4.0 with it in the App Store since 2026-11-29; a few manual checks not recorded, see below · Created 2026-11-28 · Repos: swimresults-api, start-service, import-service, swimresults-angular,
 WebApplication, iosApplication, AndroidApplication (user-service only verified, no change expected)
 
 ## Goals
@@ -311,11 +311,10 @@ Changes from the design above:
 - Android: `243b454` (Gradle 9.6 / AGP) went to `develop` with #2.
 
 Open:
-- Deploy start-service (`master`) and import-service (`develop` → dev, then prod). Until then `live/meet/…` answers
-  404 and the apps fall back to `current_next` / show only "Live".
-- Manual checks once deployed: user-service broadcast logs on dev with a test meeting; an installed (old) iOS app
+- ~~Deploy start-service and import-service~~: done, `live/meet/…` answers on dev and prod (checked 2026-12-20).
+- Manual checks, no result recorded: user-service broadcast logs on dev with a test meeting; an installed (old) iOS app
   still updates; the live bar, live page and admin "Live-Bar" tool in the browser; iOS simulator and Android device.
-- App releases after the backend is deployed.
+- App releases: iOS 1.4.0 released 2026-11-29. Android: store release not checked.
 
 ## Rollout order
 swimresults-api release → start-service (steps 2–3, deploy dev, then prod) → import-service → web → iOS and Android

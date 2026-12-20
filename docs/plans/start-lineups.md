@@ -1,6 +1,6 @@
 # Plan: per-start style and start list rules (lineups)
 
-Status: **steps 1–6 done, step 7 in review** (WebApplication#141) · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
+Status: **steps 1–7 done and released** (start-service, WebApplication and ManagerApplication on `master`); step 8: end-to-end run with a real login and a real finish not recorded · Created 2026-12-01 · Repos: start-service, swimresults-api, swimresults-angular,
 ManagerApplication, WebApplication. Consumers checked, no change needed: import-service (`ImportStart` keeps existing
 fields), user-service, Homepage, Livestreaming, DownloadPage, iOS/Android (they get the field via the generated
 clients and can show it later).
@@ -186,7 +186,7 @@ one; heats of other events are scored with that event's style and gender, and th
 No service change (the lineup route and the settings store don't look at the rule). Same PR: tables scroll sideways
 (`.table-scroll`).
 
-### Step 7 — WebApplication (in review: SwimResults/WebApplication#141)
+### Step 7 — WebApplication ✅ (SwimResults/WebApplication#141)
 Style label in start lists and results.
 Done: the tile's style column shows the start's own style; lists without one get a tag below the athlete (own line,
 so the time columns stay aligned). `@swimresults/angular` 0.3.1, `@swimresults/api` 0.7.4.
@@ -196,7 +196,8 @@ Workspace `docs/architecture.md` (new route, consumers), dev end-to-end run with
 `develop` → `master` only when asked).
 
 Prod (2026-12-03): start-service `develop` → `master` merged (start-service#36), image built, swimresults-api drift
-check against `master` green. The apps (WebApplication, ManagerApplication) are still on `develop`.
+check against `master` green. The apps followed: ManagerApplication 1.0.0 (2026-12-09), WebApplication on
+`master` by 2026-12-12.
 
 ## Decisions
 - Two separate events (one per gender); the rule uses the target event's gender for points. A `gender` filter on

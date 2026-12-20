@@ -1,6 +1,6 @@
 # Plan: several ranks per start (age groups and other rankings)
 
-Status: **steps 1–3 done and in production** (start-service#39/#40, import-service#57/#58 on master, swimresults-api v0.11.0) · step 4 done (swimresults-angular v0.6.0) · **step 5**: WebApplication in production (#142, #144, release #143), ManagerApplication#32 in review · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
+Status: **steps 1–3 done and in production** (start-service#39/#40, import-service#57/#58 on master, swimresults-api v0.11.0) · step 4 done (swimresults-angular v0.6.0) · **step 5**: WebApplication in production (#142, #144, release #143), ManagerApplication#32 ready to merge · **step 6** in review (iosApplication#14, AndroidApplication#9) · step 7 checked, no change needed · Created 2026-12-11 · Repos: start-service, swimresults-api, import-service,
 swimresults-angular, WebApplication, ManagerApplication, iosApplication, AndroidApplication. Check: Livestreaming
 (`src/stream-ui/results.html`, `summary.html`), Homepage, DownloadPage.
 
@@ -105,7 +105,11 @@ group but not in its ranking.
 5. **WebApplication / ManagerApplication**: event results use server places when `ranked`, else compute from times as
    today (resolves the TODO). Showing all places of one start (e.g. on its tile: "1. Juniorenwertung · 4. 2009 und
    älter") is left for later: it needs the event's rankings next to each start.
-6. **iosApplication / AndroidApplication**: same after package bump.
-7. **Livestreaming**: check `results.html`/`summary.html` use of `rank`.
+6. **iosApplication / AndroidApplication**: same after package bump. Done in iosApplication#14 and AndroidApplication#9
+   (swimresults-api 0.11.0): ranked groups as sent by the server, no place for starts disqualified after the import.
+7. **Livestreaming**: check `results.html`/`summary.html` use of `rank`. Checked 2026-12-20, no change needed: neither
+   reads the server's `rank`; `summary.html` numbers the swimmers of the current heat by time itself.
+
+Production check 2026-12-20: the results of IESC26 (Dec 12–13) come back with `ranked: true` and the imported places.
 
 No data migration: existing `ranks` already store `ranking_id`; existing DSV starts get correct ranks on re-import.
