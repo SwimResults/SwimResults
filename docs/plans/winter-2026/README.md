@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 in progress** (phase 0 done; A2 to A9 done) · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -70,7 +70,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | Task | Status | Area | Look especially at |
 |---|---|---|---|
 | **T0** Todo check | done | all | Which open Notion todos are still valid: [T0-todo-check](findings/T0-todo-check.md) |
-| **A1** | open | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
+| **A1** | done | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
 | **A2** | done | start-service ([findings](findings/A2.md)) | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
 | **A3** | done | import-service ([findings](findings/A3.md)) | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
 | **A4** | done | meeting-, athlete-, user-, admin-service ([findings](findings/A4.md)) | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
