@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12 done (iosManagerApplication#4, Livestreaming#8 and DownloadPage#4 wait for the owner), U1 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12 done (iosManagerApplication#4, Livestreaming#8 and DownloadPage#4 wait for the owner), U1 done (service-core#2, DownloadPage#5, swimresults-api#14 and swimresults-angular#8 wait for the owner), U2 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -104,7 +104,7 @@ and check the current versions when you start.
 
 | Task | Status | What to do | Depends on |
 |---|---|---|---|
-| **U1** Safety net | open | CI for service-core (AndroidApplication has one since X10, but no `gradlew` scripts yet; iosManagerApplication: build with its #4, tests still missing). Dependabot alerts and grouped updates in all repos. Update the GitHub Actions (checkout v3, setup-go v3, setup-node v3 are in use). | B2 |
+| **U1** Safety net | done | CI for service-core, AndroidApplication, Homepage, DownloadPage and Livestreaming (iosManagerApplication: build with its #4, tests are left for U7). Dependabot alerts and grouped updates in all repos. Update the GitHub Actions (checkout v3, setup-go v3, setup-node v3 are in use). | B2 |
 | **U2** Go | open | service-core first, then all services: Go 1.24 → current, Gin, Mongo driver, service-core v0.10.0, swimresults-api clients. Decide on Mongo driver v2 from the A2–A4 findings. | U1 |
 | **U3** swimresults-angular | open | Angular 20 → the newest major that all dependencies support, then release. Also remove the log lines (`BaseService.log`, `getLapTimes`) and pass on the HTTP status of errors (left over from X8). | U1 |
 | **U4** WebApplication | open | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. | U3 |
