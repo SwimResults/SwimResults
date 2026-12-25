@@ -221,12 +221,16 @@ style looked up by name (`GetStyleByName`; unknown style → error), part = give
 the number.
 
 ### athlete-service `ImportTeam` / `ImportAthlete`
-- Team: match by **name regex, case-insensitive, global** (name or alias, also aliasified). New → created with
-  `first_meeting`; existing → only fills empty `dsv_id`, `state_id`, `country` (contact/address from Lenex are
-  only stored on create). Always adds meeting participation.
-- Athlete: requires some team (name, DSV ID or ID). Match by `dsv_id`, else by **name regex + year, global**
-  ("Last, First" is normalised). Existing → fills empty first/last name, DSV ID, gender, and moves the athlete to
-  the given team ID. New → team resolved by ID → DSV ID → name. Always adds participation.
+Rules in `service/matching.go`. Names are compared **as a whole**: name ignoring case, or the simplified alias
+(`misc.Aliasify`). Parts of names never match.
+- Team (`findTeam`), best match first: same name (even with another DSV ID); same name apart from spelling, "e.V." or
+  "z.s.", unless both have different DSV IDs; same DSV ID **and** one name contains the other. The ID alone isn't enough,
+  some files use one ID for two clubs. New → created with `first_meeting`; existing → only fills empty `dsv_id`, `state_id`,
+  `country` (contact/address from Lenex are only stored on create). Always adds meeting participation.
+- Athlete: requires some team (name, DSV ID or ID). Match by `dsv_id` if the year and at least one part of the name fit
+  (some files give one ID to several children), else by name + year ("Last, First" is normalised). If a year is missing on
+  one side, the team has to be the same and the match unique. Existing → fills empty first/last name, DSV ID, gender, year,
+  and moves the athlete to the given team ID. New → team resolved by ID → DSV ID → name. Always adds participation.
 
 ### start-service `GetStartFromImport` (`service/start_service.go`) — the key function
 Used by `start/import`, `result/import` and `disqualification/import`. Tries in order:
@@ -234,14 +238,13 @@ Used by `start/import`, `result/import` and `disqualification/import`. Tries in 
 1. `_id` given → that start (error if missing).
 2. Requires `meeting` + `event`.
 3. `heat_number != 0` → (meeting, event, heat, lane). Start lists always hit this.
-4. Relays continue below. Others require `athlete_name` + `athlete_year` from here on: an athlete start
-   with year "Offen" (0) and without heat/lane fails with "missing arguments".
+4. Relays continue below. Others require `athlete_name` from here on.
 5. `athlete_meeting_id != 0` → (meeting, event, athlete_meeting_id). DSV.
-6. (meeting, event, year, name regex or alias regex). PDF result lists, Lenex results.
+6. (meeting, event, year, whole name or alias), preferring the same team. If a year is missing on one side, the team has
+   to match and the start has to be the only one (`findStartByAthleteName`). PDF result lists, Lenex results.
 7. athlete-service `GetAthleteByNameAndYear` → (meeting, event, athlete ID).
 
-Names are used **as regexes** without escaping, and the matching is "contains", so `Max Müller` also matches
-`Max Müller-Lüdenscheidt`.
+Two athletes with the same name and year in different clubs are still one person in athlete-service.
 
 Relays (`is_relay`) skip steps 4–7: after the heat/lane lookup they are matched by (meeting, event, exact
 `athlete_name`, team id — also the id athlete-service resolves for `athlete_team_name` — or team name). That's

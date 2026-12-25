@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 done, X3 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 and X3 done, X4 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -124,7 +124,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 |---|---|---|---|---|---|
 | **X1** Private findings | in progress | service-core, several services | See the suggested order in the private findings. Services done and merged into `develop`; proxy PR waits for the owner; the app parts come with X9 to X12 | private | Fixed on `develop`, items ticked off |
 | **X2** Import never ends the service or mixes data | done | import-service | One import at a time per meeting, errors reported, places of half-finished events left out | A3-1 to A3-6, A3-9, A3-13, A3-15 | Tests with whole DSV and Lenex files and failing requests are green |
-| **X3** Right swimmer, right club | open | start-, athlete-service | Compare whole names, keep special characters, accept a missing birth year. A4-3 **waits for the owner** | A2-1, A2-5, A2-6, A2-13, A4-1, A4-2, A4-12, A4-17 | The reproduced cases are tests and pass; importing an old meeting again on dev changes nothing |
+| **X3** Right swimmer, right club | done | start-, athlete-service | Compare whole names, keep special characters, accept a missing birth year. A4-3 **waits for the owner** | A2-1, A2-5, A2-6, A2-13, A4-1, A4-2, A4-12, A4-17 | The reproduced cases are tests and pass; importing an old meeting again on dev changes nothing |
 | **X4** Fast start-service | open | start-, athlete-service | Indexes, honest counting, fewer queries per page | A2-2 to A2-4, A2-10, A4-13 | Same answers as before for old meetings, measured before and after |
 | **X5** Notifications work | open | user-service | Settings are saved and read fresh, no crash if Apple can't be reached | A4-4 to A4-11 | Tests green; the owner checks one real push |
 | **X6** Live timing without lost times | open | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
