@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X10 done (iosManagerApplication#4 waits for the owner), X11 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X11 done (iosManagerApplication#4, Livestreaming#8 and DownloadPage#4 wait for the owner), X12 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -132,7 +132,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **X8** Web: errors and load | done | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
 | **X9** iOS: login and errors | done | iosApplication, iosManagerApplication | Stay logged in without network, show errors. Public app merged into `develop`; iosManagerApplication#4 (also adds a CI build) goes to `main`, so the owner merges it. Device test by the owner | A7-3 to A7-6 | CI green, the owner tests on a device |
 | **X10** Android: live notification | done | AndroidApplication | No crash after 6 hours, correct texts. Also CI, AGENTS.md, and staying logged in without network. Device test by the owner | A8-1, A8-3, A8-5, A8-7 | CI green (after U1), the owner tests on a device |
-| **X11** Overlays and homepage | open | Livestreaming, Homepage | Overlays survive missing times; smaller images, no invented numbers, 404 page | A9-1 to A9-3, A9-6, A9-7, A9-9 | Checked locally |
+| **X11** Overlays and homepage | done | Livestreaming, Homepage, DownloadPage | Overlays survive missing times; smaller images, no invented numbers, 404 page | A9-1 to A9-3, A9-6, A9-7, A9-9 | Checked locally |
 | **X12** SRM: robustness | open | ManagerApplication | Port in use, safe settings file, no sleep during a meeting | A6-7 to A6-10 | Tests green, the owner tries it once |
 
 **Features**, after the updates, as far as time allows:
