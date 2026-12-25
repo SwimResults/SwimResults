@@ -112,6 +112,7 @@ services:
       SR_IMPORT_START_URL: http://start-service:8080/
       SR_IMPORT_ATHLETE_URL: http://athlete-service:8080/
       SR_IMPORT_MEETING_URL: http://meeting-service:8080/
+      SR_IMPORT_ALLOW_PRIVATE_URLS: "true" # local download page; otherwise only public addresses are imported
     volumes: [files:/app/assets/files]
 
   admin:
