@@ -69,6 +69,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 
 | Task | Status | Area | Look especially at |
 |---|---|---|---|
+| **T0** Todo check | done | all | Which open Notion todos are still valid: [T0-todo-check](findings/T0-todo-check.md) |
 | **A1** | open | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
 | **A2** | open | start-service | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
 | **A3** | open | import-service | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
