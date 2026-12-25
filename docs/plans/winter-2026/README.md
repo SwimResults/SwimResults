@@ -73,7 +73,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | **A1** | open | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
 | **A2** | done | start-service ([findings](findings/A2.md)) | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
 | **A3** | done | import-service ([findings](findings/A3.md)) | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
-| **A4** | open | meeting-, athlete-, user-, admin-service | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
+| **A4** | done | meeting-, athlete-, user-, admin-service ([findings](findings/A4.md)) | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
 | **A5** | open | WebApplication, swimresults-angular | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
 | **A6** | open | ManagerApplication | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
 | **A7** | open | iosApplication, iosManagerApplication | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
