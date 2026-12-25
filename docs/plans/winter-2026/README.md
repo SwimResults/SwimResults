@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -95,7 +95,7 @@ Effort: S = part of a session, M = one session, L = needs its own plan. Mark any
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **T1** Triage, together with the owner | open | Merge all findings, the private security findings, the leftovers below and the ideas into one ranked list. Remove duplicates, propose an order, and go through it with the owner: do now, later, or never. Ask about unclear ideas. Then write the chosen items into phase 4 as tasks (X = fix, F = feature), each with repos, goal, dependencies and "done when". Every L item gets its own plan in `docs/plans/`. | Owner has agreed to the phase 4 list |
+| **T1** Triage, together with the owner | review | Merge all findings, the private security findings, the leftovers below and the ideas into one ranked list. Remove duplicates, propose an order, and go through it with the owner: do now, later, or never. Ask about unclear ideas. Then write the chosen items into phase 4 as tasks (X = fix, F = feature), each with repos, goal, dependencies and "done when". Every L item gets its own plan in `docs/plans/`. | Owner has agreed to the phase 4 list |
 
 ### Phase 3: updates
 
@@ -115,7 +115,45 @@ and check the current versions when you start.
 
 ### Phase 4: fixes and features
 
-Filled in by T1.
+Ranked by T1 on 2026-12-25 from the findings, the todos and the ideas. The owner can reorder or drop anything. Tasks that
+wait for an answer say so. Everything not listed is "later". Private security items are only named as X1.
+
+**Do now**, in this order. X1 to X4 come before the version updates, because they fix wrong data and outages.
+
+| Task | Status | Repos | Goal | Findings | Done when |
+|---|---|---|---|---|---|
+| **X1** Private findings | open | service-core, several services | See the suggested order in the private findings | private | Fixed on `develop`, items ticked off |
+| **X2** Import never ends the service or mixes data | open | import-service | One import at a time per meeting, errors reported, places of half-finished events left out | A3-1 to A3-6, A3-9, A3-13, A3-15 | Tests with whole DSV and Lenex files and failing requests are green |
+| **X3** Right swimmer, right club | open | start-, athlete-service | Compare whole names, keep special characters, accept a missing birth year. A4-3 **waits for the owner** | A2-1, A2-5, A2-6, A2-13, A4-1, A4-2, A4-12, A4-17 | The reproduced cases are tests and pass; importing an old meeting again on dev changes nothing |
+| **X4** Fast start-service | open | start-, athlete-service | Indexes, honest counting, fewer queries per page | A2-2 to A2-4, A2-10, A4-13 | Same answers as before for old meetings, measured before and after |
+| **X5** Notifications work | open | user-service | Settings are saved and read fresh, no crash if Apple can't be reached | A4-4 to A4-11 | Tests green; the owner checks one real push |
+| **X6** Live timing without lost times | open | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
+| **X7** Heat times | open | start-service | Change the planned start, delay after a date change, pause text | A7-1, A2-7, A2-8 | Tests green |
+| **X8** Web: errors and load | open | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
+| **X9** iOS: login and errors | open | iosApplication, iosManagerApplication | Stay logged in without network, show errors | A7-3 to A7-6 | CI green, the owner tests on a device |
+| **X10** Android: live notification | open | AndroidApplication | No crash after 6 hours, correct texts | A8-1, A8-3, A8-5, A8-7 | CI green (after U1), the owner tests on a device |
+| **X11** Overlays and homepage | open | Livestreaming, Homepage | Overlays survive missing times; smaller images, no invented numbers, 404 page | A9-1 to A9-3, A9-6, A9-7, A9-9 | Checked locally |
+| **X12** SRM: robustness | open | ManagerApplication | Port in use, safe settings file, no sleep during a meeting | A6-7 to A6-10 | Tests green, the owner tries it once |
+
+**Features**, after the updates, as far as time allows:
+
+| Task | Status | Repos | Goal | Effort |
+|---|---|---|---|---|
+| **F1** Event list in the web app | open | WebApplication | Jump to the current event, show the date, show when a start time isn't set | S |
+| **F2** Year switch for a meeting series | open | WebApplication, then iOS and Android | Open the same meeting of another year | M per app |
+| **F3** Android: all reasons | open | AndroidApplication | "Abgemeldet" and "aufgegeben" as on iOS | S |
+| **F4** SRM: correct results | open | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
+| **F5** Import with a report first | open | import-service, ManagerApplication | Show all changes, then choose. Own plan | L |
+| **F6** More push messages | open | user-, start-service, apps | Own start soon, new result. After X5 | M |
+| **F7** SRM page on the homepage | open | Homepage | New screenshots and text (A9-4). After the SRM design is settled | M |
+
+**Later:** offline mode (A8-6), standalone Omega support, claiming an athlete account, team rankings, opening the start from a
+push message (A7-9), import results in the iOS manager app (A7-7), splitting `main.js` (A6-12), unused images (A9-8), all
+remaining low findings.
+
+**Waiting for the owner:** same name and year in another club (A4-3), Google Analytics and fonts, removing admin-service
+(A4-15) and StatusPage (A9-5), who translates (A5-8), what is missing in the SRM design. The default until then: change
+nothing.
 
 ### Phase 5: release
 
