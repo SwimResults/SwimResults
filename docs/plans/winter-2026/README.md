@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 in progress** (phase 0 done; A2 to A6 done) · Created 2026-12-20 · Repos: all
+Status: **phase 1 in progress** (phase 0 done; A2 to A8 done) · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -76,8 +76,8 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | **A4** | done | meeting-, athlete-, user-, admin-service ([findings](findings/A4.md)) | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
 | **A5** | done | WebApplication, swimresults-angular ([findings](findings/A5.md)) | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
 | **A6** | done | ManagerApplication ([findings](findings/A6.md)) | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
-| **A7** | open | iosApplication, iosManagerApplication | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
-| **A8** | open | AndroidApplication | Feature gaps compared with iOS, error handling, missing Gradle wrapper scripts and CI |
+| **A7** | done | iosApplication, iosManagerApplication ([findings](findings/A7.md)) | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
+| **A8** | done | AndroidApplication ([findings](findings/A8.md)) | Feature gaps compared with iOS, error handling, missing Gradle wrapper scripts and CI |
 | **A9** | open | Homepage, DownloadPage, Livestreaming, StatusPage, OfflinePage | Hand-written API models, whether the status page shows anything real |
 
 Findings format, most important first:
