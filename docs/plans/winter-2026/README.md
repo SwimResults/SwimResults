@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 0 in progress** (S0, B1 done) · Created 2026-12-20 · Repos: all
+Status: **phase 0 in progress** (S0, B1, B2, I1 done), phase 1 next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -18,6 +18,14 @@ Every task below is one fresh agent session, started in the workspace root with:
 - **This repo is public.** Security problems go only into `infrastructure/docs/security-findings.md` (private repo).
   Don't describe an unfixed vulnerability here, in a public PR, an issue or a commit message.
 - Only one session at a time may change a given repo. Analysis tasks change no code and can run in parallel.
+- **Existing meetings must stay accessible exactly as they are**: same links, same data, same results. Every change to a
+  model, route or ranking is checked against old meetings (owner, 2026-12-25).
+- **All import logic must keep working as intended** (DSV, Lenex, PDF, live timing). Before changing it, cover the current
+  behaviour with tests on real files. The current behaviour can contain bugs: list those, don't preserve them silently.
+- Merge your own PRs into `develop` once CI is green, providers before consumers (owner, 2026-12-25). In repos where
+  `master` is production (infrastructure, DownloadPage, Livestreaming), the owner merges.
+- Java, Android and Xcode code is not built or run locally, only in CI. The owner tests the apps on devices.
+- Test on dev only, with the login in `dev/test-login.env` (gitignored; manager account, meeting `CLD26T`, dev only).
 - Work on a feature branch with a PR into `develop` (`master` for swimresults-api, swimresults-angular, service-core,
   infrastructure, DownloadPage and Livestreaming; `main` for iosManagerApplication). Merging to production, deploying
   and changes on the server are the owner's decision.
@@ -50,13 +58,13 @@ Status: `open` · `in progress` · `review` · `done`
 |---|---|---|---|
 | **S0** Urgent security fixes | done | The section "Do first" in `infrastructure/docs/security-findings.md`. PRs: start-service#43, Homepage#88, import-service#59, swimresults-api#12. Released and deployed 2026-12-20. The remaining owner steps are in the private file. | Fixed on `master` and deployed by the owner |
 | **B1** Finish open work | done | See "Left over from earlier plans" below. Resolve and merge ManagerApplication#32, do steps 6 and 7 of [multiple-ranks](../multiple-ranks.md), check what is really deployed and correct the status lines of the older plans. Put all local checkouts back on their default working branch, stop tracking `.DS_Store` and `xcuserdata`, and list stale branches for the owner to delete. All PRs merged 2026-12-20. Branches to delete: [B1-stale-branches](findings/B1-stale-branches.md). | No open PR of ours, `scripts/ws.sh status` clean, plan status lines true |
-| **B2** Green CI | review | swimresults-api: the daily run fails on many days; on Dec 19 the download of the openapi-generator jar failed (cache or retry it). iosApplication: the last runs on `develop` and `master` fail because no simulator matches the configured destination. Fixed in swimresults-api#13 and iosApplication#15, both green. Besides the download, three daily runs had failed because GitHub had no macOS runner free. Both merged 2026-12-20. Open: the daily runs of swimresults-api must be green 3 days in a row, then set this to done. iosApplication `master` turns green with its next release. | Both pipelines green, swimresults-api for 3 days in a row |
-| **I1** Feature ideas | open | **Owner:** write all ideas into [ideas.md](ideas.md). Rough notes are enough. | List is in before phase 1, additions possible until T1 |
+| **B2** Green CI | done | swimresults-api: the daily run fails on many days; on Dec 19 the download of the openapi-generator jar failed (cache or retry it). iosApplication: the last runs on `develop` and `master` fail because no simulator matches the configured destination. Fixed in swimresults-api#13 and iosApplication#15, both green. Besides the download, three daily runs had failed because GitHub had no macOS runner free. Both merged 2026-12-20. Daily runs of swimresults-api green from Dec 20 to 24. iosApplication `master` turns green with its next release. | Both pipelines green, swimresults-api for 3 days in a row |
+| **I1** Feature ideas | done | Collected from the owner's Notion on 2026-12-25 into `infrastructure/docs/ideas.md` (private). More ideas can go there or into [ideas.md](ideas.md). | List is in before phase 1, additions possible until T1 |
 
 ### Phase 1: analysis (no code changes)
 
 Each task writes `findings/<task>.md` in the format below. Look at correctness, error handling, performance, missing
-tests, dead code, outdated dependencies and usability. Also read [ideas.md](ideas.md) and note what the code means for
+tests, dead code, outdated dependencies and usability. Also read `infrastructure/docs/ideas.md` (private) and [ideas.md](ideas.md) and note what the code means for
 each idea that touches the area (what exists already, what is in the way, rough size).
 
 | Task | Status | Area | Look especially at |
@@ -126,10 +134,11 @@ Filled in by T1.
   times, because the permission check for managers always fails.
 - Started in code but unfinished: following teams (user-service), offline cache in the Android app.
 - Homepage: the new SRM page (Homepage#87) goes live with the S0 release, but the owner isn't happy with it yet. Rework it;
-  ask the owner what is missing before starting.
+  the screenshots are bad and the text still sounds synthetic (owner, 2026-12-25).
 
-## Questions for the owner
+## Answers from the owner (2026-12-25)
 
-1. When is the next meeting that uses SwimResults live? Nothing is deployed to production in the week before it, and
-   the dates above move accordingly.
-2. How long does this run? The dates assume about three weeks.
+- The next meeting that uses SwimResults live is a long time away, so production releases aren't blocked for now.
+- No recorded timing data exists. U5 needs a simulated source.
+- Database backups are made by hand with `cp`. A1 checks whether such a copy can be restored.
+- Not answered, so the defaults apply: end around Jan 10; analysis tasks run one after another.
