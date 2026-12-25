@@ -7,6 +7,11 @@ meeting-service, or the import UI in the Manager apps.
 Live timing (EasyWK/ALGE, `controller/timing_software_controller.go`) and certificates use the same clients but
 are not covered here.
 
+`POST /alge/meet/:meeting` (used by the ManagerApplication): `time` and `STOP` belong to the given `event` and `heat`; without
+them (older versions) to the heat that was started last. `age` is how many milliseconds ago it happened, for requests sent
+later. Answers: 422 sending it again doesn't help (empty lane, unknown heat, invalid time), 503 a service isn't reachable,
+500 anything else.
+
 ## The big picture
 
 import-service **owns no meeting data**. It only parses a file and replays it as a long series of HTTP

@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X5 done, X6 is in progress · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X6 done, X7 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -127,7 +127,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **X3** Right swimmer, right club | done | start-, athlete-service | Compare whole names, keep special characters, accept a missing birth year. A4-3 **waits for the owner** | A2-1, A2-5, A2-6, A2-13, A4-1, A4-2, A4-12, A4-17 | The reproduced cases are tests and pass; importing an old meeting again on dev changes nothing |
 | **X4** Fast start-service | done | start-, athlete-service | Indexes, honest counting, fewer queries per page | A2-2 to A2-4, A2-10, A4-13 | Same answers as before for old meetings, measured before and after |
 | **X5** Notifications work | done | user-service | Settings are saved and read fresh, no crash if Apple can't be reached | A4-4 to A4-11 | Tests green; the owner checks one real push |
-| **X6** Live timing without lost times | in progress | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
+| **X6** Live timing without lost times | done | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
 | **X7** Heat times | open | start-service | Change the planned start, delay after a date change, pause text | A7-1, A2-7, A2-8 | Tests green |
 | **X8** Web: errors and load | open | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
 | **X9** iOS: login and errors | open | iosApplication, iosManagerApplication | Stay logged in without network, show errors | A7-3 to A7-6 | CI green, the owner tests on a device |
