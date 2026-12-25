@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X7 done, X8 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X8 done, X9 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -106,7 +106,7 @@ and check the current versions when you start.
 |---|---|---|---|
 | **U1** Safety net | open | CI for service-core, iosManagerApplication and AndroidApplication. Dependabot alerts and grouped updates in all repos. Update the GitHub Actions (checkout v3, setup-go v3, setup-node v3 are in use). | B2 |
 | **U2** Go | open | service-core first, then all services: Go 1.24 → current, Gin, Mongo driver, service-core v0.10.0, swimresults-api clients. Decide on Mongo driver v2 from the A2–A4 findings. | U1 |
-| **U3** swimresults-angular | open | Angular 20 → the newest major that all dependencies support, then release. | U1 |
+| **U3** swimresults-angular | open | Angular 20 → the newest major that all dependencies support, then release. Also remove the log lines (`BaseService.log`, `getLapTimes`) and pass on the HTTP status of errors (left over from X8). | U1 |
 | **U4** WebApplication | open | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. | U3 |
 | **U5** ManagerApplication | open | Same Angular version, Electron 35 → current, electron-forge. Test with real or replayed timing data. Changes to the Electron security model are a separate task from T1. | U3, A6 |
 | **U6** AndroidApplication | open | Libraries, swimresults-api v0.6.0 → current. | U1, B1 |
@@ -129,7 +129,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **X5** Notifications work | done | user-service | Settings are saved and read fresh, no crash if Apple can't be reached | A4-4 to A4-11 | Tests green; the owner checks one real push |
 | **X6** Live timing without lost times | done | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
 | **X7** Heat times | done | start-service | Change the planned start, delay after a date change, pause text | A7-1, A2-7, A2-8 | Tests green |
-| **X8** Web: errors and load | open | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
+| **X8** Web: errors and load | done | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
 | **X9** iOS: login and errors | open | iosApplication, iosManagerApplication | Stay logged in without network, show errors | A7-3 to A7-6 | CI green, the owner tests on a device |
 | **X10** Android: live notification | open | AndroidApplication | No crash after 6 hours, correct texts | A8-1, A8-3, A8-5, A8-7 | CI green (after U1), the owner tests on a device |
 | **X11** Overlays and homepage | open | Livestreaming, Homepage | Overlays survive missing times; smaller images, no invented numbers, 404 page | A9-1 to A9-3, A9-6, A9-7, A9-9 | Checked locally |
