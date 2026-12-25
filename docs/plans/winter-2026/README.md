@@ -72,7 +72,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | **T0** Todo check | done | all | Which open Notion todos are still valid: [T0-todo-check](findings/T0-todo-check.md) |
 | **A1** | open | service-core, Keycloak, infrastructure: security and operations | Goes through every open item in the private findings file and checks whether it still applies. Backup and restore, monitoring, image versions. **Results go to the private repo only.** |
 | **A2** | open | start-service | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
-| **A3** | open | import-service | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
+| **A3** | done | import-service ([findings](findings/A3.md)) | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
 | **A4** | open | meeting-, athlete-, user-, admin-service | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
 | **A5** | open | WebApplication, swimresults-angular | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
 | **A6** | open | ManagerApplication | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
