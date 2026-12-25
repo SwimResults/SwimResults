@@ -127,7 +127,8 @@ start-service computes one live status per meeting (`GET live/meet/:m`, public) 
 Live Activities of all apps: the status type (current heat, before start, break, day end, end) from heat times only,
 the current and next heat, the event and heat count, a manual message (REPLACE or INFO, set in the WebApplication
 admin area), the meeting's warnings and when timing data last arrived (`data_delayed` after 3 min without data while
-heats run). Apps translate and format it in Europe/Berlin. A ticker (every 20 s and after heat or message changes)
+heats run). While the next part of the meeting (`part.number` of the events) has no heats yet, the status is a break
+without `starts_at` instead of announcing a later part or the end. Apps translate and format it in Europe/Berlin. A ticker (every 20 s and after heat or message changes)
 broadcasts changes to the iOS Live Activity channel of meetings in `RUNNING`, `BREAK` or `PAUSE`; the payload keeps
 `status` for old app versions and adds `live`. Before the first start the apps show the meeting's first heat
 (`next`). `heat/meet/:m/current_next` is superseded for live bars and kept for other consumers and as the apps'

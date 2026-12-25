@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X6 done, X7 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X7 done, X8 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -128,7 +128,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **X4** Fast start-service | done | start-, athlete-service | Indexes, honest counting, fewer queries per page | A2-2 to A2-4, A2-10, A4-13 | Same answers as before for old meetings, measured before and after |
 | **X5** Notifications work | done | user-service | Settings are saved and read fresh, no crash if Apple can't be reached | A4-4 to A4-11 | Tests green; the owner checks one real push |
 | **X6** Live timing without lost times | done | ManagerApplication, import-service | Send event and heat with every time, in order, keep unsent times and send them again. Own plan first, no real timing data exists | A6-1 to A6-6, A6-13 | Simulated outage: no time lost, none in the wrong heat |
-| **X7** Heat times | open | start-service | Change the planned start, delay after a date change, pause text | A7-1, A2-7, A2-8 | Tests green |
+| **X7** Heat times | done | start-service | Change the planned start, delay after a date change, pause text | A7-1, A2-7, A2-8 | Tests green |
 | **X8** Web: errors and load | open | WebApplication | Message and retry instead of endless loading, fewer requests in the live view, small fixes | A5-1, A5-2, A5-5 to A5-12 | Checked on dev on desktop and phone size |
 | **X9** iOS: login and errors | open | iosApplication, iosManagerApplication | Stay logged in without network, show errors | A7-3 to A7-6 | CI green, the owner tests on a device |
 | **X10** Android: live notification | open | AndroidApplication | No crash after 6 hours, correct texts | A8-1, A8-3, A8-5, A8-7 | CI green (after U1), the owner tests on a device |
