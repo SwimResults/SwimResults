@@ -11,5 +11,5 @@ on GitHub:
 | client/iosApplication | `feature/background-colour` | `4c9c19ceb6cb4bcf2d0996d7c9faa3b91d45dd49` |
 | client/iosApplication | `feature/split-view` | `b0742bc507ff9bc897312632d4aaf71b0adf8ac0` |
 
-Kept: AndroidApplication `feature/swimresults-api`. It was listed as merged, but its last commit (`045ce9c`, upgrade of
-Gradle and the Android Gradle plugin) is not on `develop`. The owner decides; it may be useful for U6.
+AndroidApplication `feature/swimresults-api` (`045ce9c`) followed later that day: `develop` already contains the same
+Gradle and Android Gradle plugin upgrade.
