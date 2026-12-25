@@ -72,15 +72,23 @@ Dispatch:
 | `PDF_TXT` | `START_LIST` / `RESULT_LIST` | `ImportPdfStartList` / `ImportPdfResultList` on `text` | **yes** |
 
 The handler returns **200 as soon as the goroutine is started**. Every later error is only printed to stdout and
-sent as an SSE `log` event with level `error`; the HTTP caller never sees it. Unknown extension/type is the only
-error the caller gets synchronously.
+sent as an SSE `log` event with level `error`; the HTTP caller never sees it. Only two errors are answered directly:
+an unknown extension/type (500) and a **second import for a meeting whose import is still running (409)**. Live timing
+isn't affected by that lock.
+
+### Failed rows
+
+A row whose request fails is noted (`stats.Fail`), and the import goes on. At the end the stream gets the number of
+failed rows, the first 10 of them as `warning` logs, one `error` log, progress 100, and is closed. After 5 requests without
+any answer (service down) the import stops with an error; importing the same file again is safe. If an event can't be
+created (e.g. unknown style), Lenex skips all its starts.
 
 ### Progress stream (`service/progress_service.go`)
 
-`GET /import/v1/stream/:sessionId` (no auth) creates the session; the Manager opens it **before** posting
+`GET /import/v1/stream/:sessionId` (manager) creates the session; the Manager opens it **before** posting
 `/file` (a message sent to an unknown session is dropped). Events are JSON strings in SSE `message` events:
 `{"type":"progress","progress":0-100,"message":…}` and `{"type":"log","message","level","timestamp"}`.
-The channel is buffered (100) and **drops** messages when full. `SendComplete` closes the session. Only Lenex
+The channel is buffered (100) and **drops** messages when full. The session is closed at the end of an import, also after an error. Only Lenex
 reports fine-grained progress (20–95 % over athlete entries/results); the others jump 10/15 → 100.
 
 ### Import settings (`service/settings_service.go`, Mongo DB `import`, collection `settings`)
@@ -127,7 +135,6 @@ No heats or starts — DSV definition files don't have them.
 6. Relays: every `STERGEBNIS` → `start/import` (`is_relay`, name `<n>. Mannschaft` from the relay number, team
    by DSV club number or name, `AthleteMeetingId` = relay ID, `Rank`, `Ranks` as above) → disqualification or
    `result_list`; further rows of the same relay only add their rank; every `STZWISCHENZEIT` → `lap`.
-The first error aborts the whole import.
 
 ### Lenex (`.lef` XML / `.lxf` zip) — `importer/lenex_importer.go`
 
@@ -143,6 +150,8 @@ Order:
    `-1`/`0` → `0` (open). `LenexId` = agegroupid, `Ordering` = position in the event. Each
    `<RANKING place resultid>` is collected into `ranks[resultid]` with the returned ranking's `_id` as
    `ranking_id` (`addLenexRanks`); `place=-1` (DSQ, DNS, withdrawn) becomes `rank: 0` (in the ranking, no place).
+   **Running events** (`runningLenexEvents`: a heat has entries but no result, and nothing later in the program has a
+   time) get no ranks, as faster swimmers may still come; the places arrive with the next import after the event.
    Age groups often have no `name` (CPS-SCHWIMM); start-service derives one from the years.
 3. **Heats** of each event → `heat/import` with feature `heat`. `daytime` without date gets the session date in
    the settings time zone. Heats are put into the map even for excluded events (entries need them).
@@ -156,7 +165,7 @@ Order:
      `Rank` = best place among them (omitted if none), `Points`, `Certified`. With feature `result`:
      `registration`, every split as `lap`, swim time as `result_list`. With feature `disqualification`:
      status `DSQ/DNS/DNF/SICK/WDR` → `disqualified/dns/dnf/sick/withdrawn`, reason = comment.
-   - An athlete error is logged and that athlete is abandoned; the import continues.
+   - A failed entry or result is noted, the others of the athlete are still imported.
    - Then relays, sequentially, through the same entry/result helpers as athletes (`is_relay`, no athlete).
      Nameless EasyWK relays are named `<n>. Mannschaft` (`lenexRelayNames`); a club exporting the same
      (number, gender) twice gets the next free number. Relay positions (swimmers) are not imported.
