@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 0 in progress** (S0, B1, B2, I1 done), phase 1 next · Created 2026-12-20 · Repos: all
+Status: **phase 1 in progress** (phase 0 done; A2 to A5 done) · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -74,7 +74,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | **A2** | done | start-service ([findings](findings/A2.md)) | Largest service. Database indexes (only meeting-service creates any in code), live status load during a meeting, heat and ranking logic, API client still at v0.3.0 |
 | **A3** | done | import-service ([findings](findings/A3.md)) | Robustness against broken files, PDF importer, relays, live timing, OpenAI use. Compare with [imports.md](../../imports.md) |
 | **A4** | done | meeting-, athlete-, user-, admin-service ([findings](findings/A4.md)) | athlete- and user-service have almost no tests, push delivery, duplicate athletes, whether admin-service is needed at all |
-| **A5** | open | WebApplication, swimresults-angular | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
+| **A5** | done | WebApplication, swimresults-angular ([findings](findings/A5.md)) | Load time, accessibility, mobile use, specs that test nothing, the old `feature/ssr` branch |
 | **A6** | open | ManagerApplication | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
 | **A7** | open | iosApplication, iosManagerApplication | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
 | **A8** | open | AndroidApplication | Feature gaps compared with iOS, error handling, missing Gradle wrapper scripts and CI |
