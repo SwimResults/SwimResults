@@ -26,7 +26,7 @@ was tested on a device.
 | Web: date in the event list (day separation) | The list shows parts and times, no date | S |
 | Show start times that aren't set | The web event list leaves the space empty | S |
 | Web finish list ranks registration times | Needs a test with real data, the sorting uses result times only | S |
-| iOS: results missing if the birth year is empty | Not confirmed: the results come grouped from start-service, so check the grouping there | S |
+| iOS: results missing if the birth year is empty | Probably not an iOS problem: start-service rejects starts without a year on import, see [A2-5](A2.md) | S |
 | Live timing sorts by metres wrongly | Not confirmed | S |
 | Manager: move a result to another athlete | No such function | M |
 | Manager: design overhaul | A redesign is marked as done on 2026-11-30. **Ask the owner what is left** | ? |
