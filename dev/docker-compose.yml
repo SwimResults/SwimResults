@@ -26,12 +26,12 @@ x-build: &build
 services:
   mongo:
     image: mongo:7
-    ports: ["27017:27017"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:27017:27017"]
     volumes: [mongo-data:/data/db]
 
   gateway:
     image: nginx:1.27-alpine
-    ports: ["8090:80"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8090:80"]
     volumes: [./gateway.conf:/etc/nginx/conf.d/default.conf:ro]
     depends_on: [meeting, athlete, start, user, import]
 
@@ -39,7 +39,7 @@ services:
     <<: *go-service
     build: { context: ../server/meeting-service, <<: *build }
     hostname: meeting-service
-    ports: ["8089:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8089:8080"]
     environment:
       SR_MEETING_PORT: 8080
       SR_MEETING_MONGO_HOST: mongo
@@ -52,7 +52,7 @@ services:
   download:
     build: { context: ../client/DownloadPage }
     hostname: download
-    ports: ["8095:80"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8095:80"]
     restart: unless-stopped
     env_file:
       - path: .env
@@ -65,7 +65,7 @@ services:
     <<: *go-service
     build: { context: ../server/athlete-service, <<: *build }
     hostname: athlete-service
-    ports: ["8083:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8083:8080"]
     environment:
       SR_ATHLETE_PORT: 8080
       SR_ATHLETE_MONGO_HOST: mongo
@@ -76,7 +76,7 @@ services:
     <<: *go-service
     build: { context: ../server/start-service, <<: *build }
     hostname: start-service
-    ports: ["8087:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8087:8080"]
     environment:
       SR_START_PORT: 8080
       SR_START_MONGO_HOST: mongo
@@ -90,7 +90,7 @@ services:
     <<: *go-service
     build: { context: ../server/user-service, <<: *build }
     hostname: user-service
-    ports: ["8085:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8085:8080"]
     environment:
       SR_USER_PORT: 8080
       SR_USER_MONGO_HOST: mongo
@@ -103,7 +103,7 @@ services:
     <<: *go-service
     build: { context: ../server/import-service, <<: *build }
     hostname: import-service
-    ports: ["8091:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8091:8080"]
     environment:
       SR_IMPORT_PORT: 8080
       SR_IMPORT_MONGO_HOST: mongo
@@ -118,7 +118,7 @@ services:
     <<: *go-service
     build: { context: ../server/admin-service, <<: *build }
     hostname: admin-service
-    ports: ["8093:8080"]
+    ports: ["${SR_DEV_BIND:-127.0.0.1}:8093:8080"]
     profiles: [admin]   # template only so far: `--profile admin` to include
     environment:
       SR_ADMIN_PORT: 8080
