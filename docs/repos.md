@@ -16,7 +16,7 @@ Common to all services:
 
 | Repo | Purpose | Exported client | Calls | Tests |
 |---|---|---|---|---|
-| `server/service-core` | shared lib: `security` (auth middleware, permissions), `client` (HTTP), `misc` | – | – | unit tests; CI comes with service-core#2 |
+| `server/service-core` | shared lib: `security` (auth middleware, permissions), `client` (HTTP), `misc` | – | – | go.yml (vet, tests) |
 | `server/meeting-service` | meetings, events, files (+ organiser uploads, stored by the DownloadPage: `SR_MEETING_DOWNLOAD_URL`), incidents, styles, locations, Manager settings per meeting | `MeetingClient`, `EventClient`, `AgeGroupClient` | – | unit tests (access, management, settings); settings store test with `SR_TEST_MONGO_URI` |
 | `server/athlete-service` | athletes, teams, certificates | `AthleteClient`, `TeamClient` | – | none (commented out) |
 | `server/start-service` | starts, heats, results, rankings, registrations, livestream, live status (+ Live Activity broadcasts); heat notifications | `StartClient`, `HeatClient`, `DisqualificationClient`, `RankingClient` | athlete, meeting, user | 3 unit tests |
@@ -41,7 +41,7 @@ without new major versions of libraries. GitHub reads the file from the default 
 | `client/ManagerApplication` | Electron 35 + Angular 20; desktop tool for ALGE/OMEGA/manual live timing, imports and the configurable live display (projector/LED wall, see its `docs/display.md`) | `npm run build` then `npm start` · `npm run make-win32` | `@swimresults/angular` services and models; app-only code in `src/app/core/{model,service}` | angular-oauth2-oidc PKCE (`swimresults-pkce-client`) | build.yml → Windows release on `v*` tags |
 | `client/Homepage` | PHP 8.5 / Apache, MySQL | `docker compose up` (port 4300) | `src/php/helper/client_*.php` (assoc arrays) | none | main.yml (checks the built image) → ghcr image |
 | `client/DownloadPage` | PHP 8.5 / Apache; serves the files volume, stores organiser uploads (`_internal/files.php`) | `docker build .` | inline in `src/index.php` | none | main.yml → ghcr image |
-| `client/Livestreaming` | static HTML/jQuery (OBS overlays) | open `src/stream-ui/index.html` | `src/stream-ui/js/{api,models}.js` | none | GitHub Pages; test.yml (comes with Livestreaming#8) |
+| `client/Livestreaming` | static HTML/jQuery (OBS overlays) | open `src/stream-ui/index.html` | `src/stream-ui/js/{api,models}.js` | none | GitHub Pages; test.yml |
 
 ## Other org repos (not cloned here)
 
