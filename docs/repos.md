@@ -4,7 +4,7 @@ All repos: `github.com/SwimResults/<name>`, default branch `master`, `develop` d
 (exception: `iosManagerApplication` uses `main` only).
 Paths are relative to the workspace root.
 
-## Backend (`server/`, Go 1.24, Gin, MongoDB)
+## Backend (`server/`, Go 1.27, Gin, MongoDB)
 
 Common to all services:
 
