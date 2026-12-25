@@ -64,7 +64,7 @@ Internet ─► outer nginx (SSL, certificates, domain matching)            [sep
              ├─ swimresults.de           ─► web stack: homepage (PHP/Apache)
              ├─ app.swimresults.de       ─► web stack: WebApplication (nginx, static Angular)
              ├─ download.swimresults.de  ─► web stack: DownloadPage
-             ├─ status.swimresults.de    ─► web stack: StatusPage
+             ├─ status.swimresults.de    ─► Better Stack (external); the StatusPage service is unused
              ├─ auth.swimresults.de      ─► Keycloak
              ├─ weblate.swimresults.de   ─► Weblate
              └─ api.swimresults.de       ─► /<svc>/v1/<route> → sr_microservice_productive_<svc>_service:8080/<route>

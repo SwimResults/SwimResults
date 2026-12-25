@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 in progress** (phase 0 done; A2 to A8 done) · Created 2026-12-20 · Repos: all
+Status: **phase 1 in progress** (phase 0 done; A2 to A9 done) · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -78,7 +78,7 @@ each idea that touches the area (what exists already, what is in the way, rough 
 | **A6** | done | ManagerApplication ([findings](findings/A6.md)) | Electron setup, behaviour without network during a meeting, the 1,500-line `main.js` |
 | **A7** | done | iosApplication, iosManagerApplication ([findings](findings/A7.md)) | Managers can't use the manager app (token lacks the `events` claim, see [meeting-management](../meeting-management.md#side-findings-not-part-of-this-plan)), no tests or CI in the manager app |
 | **A8** | done | AndroidApplication ([findings](findings/A8.md)) | Feature gaps compared with iOS, error handling, missing Gradle wrapper scripts and CI |
-| **A9** | open | Homepage, DownloadPage, Livestreaming, StatusPage, OfflinePage | Hand-written API models, whether the status page shows anything real |
+| **A9** | done | Homepage, DownloadPage, Livestreaming, StatusPage, OfflinePage ([findings](findings/A9.md)) | Hand-written API models, whether the status page shows anything real |
 
 Findings format, most important first:
 
