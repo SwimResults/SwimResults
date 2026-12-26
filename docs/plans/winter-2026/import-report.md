@@ -28,3 +28,5 @@ swimmer** is marked. In general: clubs and swimmers that are new in the meeting,
 1. import-service: clients per import instead of global ones, preview, route, tests
 2. ManagerApplication: "check changes" on the import page, report, choice of events
 3. Spec and docs (spec with R1, like F4)
+
+All steps are done (2026-12-26). The spec is part of the draft swimresults-api#16.

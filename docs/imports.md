@@ -108,6 +108,21 @@ imports **fail** if the meeting has no settings document. For Lenex an empty `ti
 Manager shows it in a dialog so the organiser can fix it, then posts `/file` with `file_extension: PDF_TXT` and
 that `text`. Same parser as `PDF`, just skipping extraction.
 
+## Checking a file first: `POST /import/v1/file/preview`
+
+Same request as `/file`, but the answer says what the import would change; nothing is written and an uploaded file is
+deleted right away. The ManagerApplication shows it with "Änderungen prüfen" on `#/import` and then imports the same file
+completely or with `include_events`.
+
+- `importer.Preview` runs the normal importers against a copy of the meeting's data (`importer/preview.go`, filled by GET
+  requests) and compares the copy with the state before. Changes in an importer are covered automatically.
+- **The matching rules are repeated in `importer/preview_match.go`.** Change them together with start-service
+  (`GetStartFromImport`, `ImportStart`, `matchRanking`) and athlete-service (`matching.go`), and run
+  `TestPreviewMatchesImport` against the local stack (how: see its comment). It compares a preview with the real import.
+- It only knows the clubs and swimmers of the meeting, so "new swimmers" means new in this meeting.
+- 409 while an import is running, 422 if the file or its settings can't be used, 503 if the current data can't be read.
+- The automatic import doesn't use it.
+
 ## Format by format
 
 ### DSV (DSV6/DSV7, German swimming federation) — `importer/dsv_importer.go`
