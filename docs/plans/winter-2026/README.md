@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -111,7 +111,7 @@ and check the current versions when you start.
 | **U5** ManagerApplication | done | Same Angular version, Electron 35 → current, electron-forge. Test with real or replayed timing data. Changes to the Electron security model are a separate task from T1. Done with ManagerApplication#44: Angular 22, Electron 45, electron-forge 8. Needs macOS 13 or newer: say so on the download page at the release. Left: switch to `@swimresults/angular` 0.7.0 and remove its `overrides`; try it on Windows and macOS. | U3, A6 |
 | **U6** AndroidApplication | done | Libraries, swimresults-api v0.6.0 → current. Done with AndroidApplication#13. The Android Gradle plugin stays at 9.4 and `targetSdk` at 36. Left for a real phone: login, push, buying PLUS, live notification. | U1, B1 |
 | **U7** iOS apps | done | Swift packages, deployment targets, Swift 6 mode if A7 recommends it. Done with iosApplication#18 and iosManagerApplication#5 (open for the owner, contains #4 and the first tests). iOS 16.4 stays the minimum, no Swift 6 mode (A7). Left for a device: login. | B1, A7 |
-| **U8** Server software | open | Keycloak, databases and the other images; details in the private repo. Prepared on dev by an agent, run on production **by the owner**, after a backup that was restored once as a test. | A1 |
+| **U8** Server software | prepared | Keycloak, databases and the other images; details in the private repo. Prepared on dev by an agent, run on production **by the owner**, after a backup that was restored once as a test. Prepared and tried locally: keycloak#1, backup scripts and instructions in the private repo. After R1, because the released apps can log users out while the login server is away. | A1 |
 
 ### Phase 4: fixes and features
 
