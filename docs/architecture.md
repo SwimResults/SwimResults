@@ -198,8 +198,8 @@ Gravatar (Homepage), `qpdf` (import-service).
   PRs. Homepage, DownloadPage and Livestreaming still use implicit, hand-written models.
 - Go client versions differ per consumer (see table above).
 - `user-service` `NotificationClient.SendNotification` posts to `notification/import`, which isn't served.
-- start-service `POST heat/:id/time` uses the `meeting` permission but has no meeting id in path, query or body.
-  The check therefore always fails for managers, and only admins can edit heat times (WebApplication, iosManagerApplication).
+- start-service `POST heat/:id/time` has no meeting id in the request: any manager passes the first check, then the
+  service looks up the meeting of the heat and answers 403 if it isn't one of theirs (on `develop`, release R1).
 - WebApplication dev JWT interceptor only matches `localhost:8090`; its direct-port dev URLs get no token (use the local gateway).
 - iOS and Android translate `StorageFile.name` as a key only; custom names from the ManagerApplication show as the raw
   key (iOS) or "Datei" (Android). The WebApplication falls back to the name.

@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F5 done, F6 done in the services (apps wait for swimresults-api#16), F7 done, R1 is next (preparation) · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F5 done, F6 done in the services (apps wait for swimresults-api#16), F7 done, R1 prepared: the owner releases, see [release.md](release.md) · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -159,7 +159,7 @@ nothing.
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **R1** Release | in progress | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. In swimresults-api: finish the draft #16, generate all clients, raise `tools/go.mod` to Go 1.27 (else the check can't read the services). | Owner has merged, deployed and submitted the apps |
+| **R1** Release | prepared | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. In swimresults-api: finish the draft #16, generate all clients, raise `tools/go.mod` to Go 1.27 (else the check can't read the services). **Prepared 2026-12-26:** checklist in [release.md](release.md), full run passed locally (`dev/full-run.py`), release PRs open as drafts, swimresults-api#16 complete. | Owner has merged, deployed and submitted the apps |
 
 ## Left over from earlier plans
 

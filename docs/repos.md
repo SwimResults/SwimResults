@@ -10,6 +10,7 @@ Common to all services:
 
 - Build: `CGO_ENABLED=0 go build -o . ./...` · Test: `go test ./...`
 - Run locally: `docker compose -f dev/docker-compose.yml up --build <svc>` (or set the `SR_<SVC>_*` env vars and `go run .`)
+- Full run of a meeting day (import, live timing, corrections, access) against the local stack or dev: `dev/full-run.py`
 - CI: `.github/workflows/go.yml` — build, test, push `ghcr.io/swimresults/<repo>:<branch|tag>` (push and PR on master/develop)
 - The prod `Dockerfile` copies a binary that CI builds; it doesn't compile.
 - Layout: `controller/` (routes) · `service/` (logic + Mongo) · `model/` (entities) · `dto/` (requests) · `client/` (exported Go client for other services)
