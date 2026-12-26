@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F3 done, F4 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F4 done, F5 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -142,7 +142,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **F1** Event list in the web app | done | WebApplication | Jump to the current event, show the date, show when a start time isn't set. WebApplication#151. Found: times of meetings until spring 2024 are shown 53 minutes late, fixed in swimresults-angular#11 | S |
 | **F2** Year switch for a meeting series | done | WebApplication, then iOS and Android | Open the same meeting of another year. WebApplication#152 (year in the title), iosApplication#19, AndroidApplication#14 (section on the meeting page). Left: try the apps on a device | M per app |
 | **F3** Android: all reasons | done | AndroidApplication | "Abgemeldet" and "aufgegeben" as on iOS | S |
-| **F4** SRM: correct results | in progress | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
+| **F4** SRM: correct results | done | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
 | **F5** Import with a report first | open | import-service, ManagerApplication | Show all changes, then choose. Own plan | L |
 | **F6** More push messages | open | user-, start-service, apps | Own start soon, new result. After X5 | M |
 | **F7** SRM page on the homepage | open | Homepage | New screenshots and text (A9-4). After the SRM design is settled | M |
@@ -159,7 +159,7 @@ nothing.
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **R1** Release | open | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. | Owner has merged, deployed and submitted the apps |
+| **R1** Release | open | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. In swimresults-api: finish the draft #16, generate all clients, raise `tools/go.mod` to Go 1.27 (else the check can't read the services). | Owner has merged, deployed and submitted the apps |
 
 ## Left over from earlier plans
 

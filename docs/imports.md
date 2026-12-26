@@ -178,6 +178,12 @@ Order:
 Feature flags actually checked: `event`, `heat`, `result`, `disqualification`. Teams, athletes, age groups,
 entries/starts are imported regardless (`age_group`/`start` in the model comment do nothing).
 
+### Corrected results
+
+Managers can correct results in the SRM (start-service `PUT/DELETE start/meet/:m/start/:id/result`, `POST …/result/move`).
+The corrected time keeps type and `lap_meters` of the stored entry, so the next import of the file replaces it. Places
+are recalculated only if they followed the times before.
+
 ### PDF start / result lists — `importer/pdf_importer.go`
 
 No structure — a string-splitting parser configured per meeting (`model/import_pdf_settings.go`, examples in
