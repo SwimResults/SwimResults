@@ -143,7 +143,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **F2** Year switch for a meeting series | done | WebApplication, then iOS and Android | Open the same meeting of another year. WebApplication#152 (year in the title), iosApplication#19, AndroidApplication#14 (section on the meeting page). Left: try the apps on a device | M per app |
 | **F3** Android: all reasons | done | AndroidApplication | "Abgemeldet" and "aufgegeben" as on iOS | S |
 | **F4** SRM: correct results | done | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
-| **F5** Import with a report first | open | import-service, ManagerApplication | Show all changes, then choose. Own plan | L |
+| **F5** Import with a report first | in progress | import-service, ManagerApplication | Show all changes, then choose. Plan: [import-report.md](import-report.md) | L |
 | **F6** More push messages | open | user-, start-service, apps | Own start soon, new result. After X5 | M |
 | **F7** SRM page on the homepage | open | Homepage | New screenshots and text (A9-4). After the SRM design is settled | M |
 
