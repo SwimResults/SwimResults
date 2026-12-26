@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#4, service-core#4, swimresults-angular#11), U4 and U5 done, U6 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#4, service-core#4, swimresults-angular#11), U4 to U6 done, U7 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -109,7 +109,7 @@ and check the current versions when you start.
 | **U3** swimresults-angular | in review | Angular 20 → the newest major that all dependencies support, then release. Also remove the log lines (`BaseService.log`, `getLapTimes`) and pass on the HTTP status of errors (left over from X8). All in swimresults-angular#11: merge it and tag v0.7.0. It works with Angular 20 to 22 (chosen target: 22), but is still built with 20; raise the build after U4 and U5. Until 0.7.0 is on npm, U4 and U5 can use 0.6.0 with an npm override. | U1 |
 | **U4** WebApplication | done | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. Done with WebApplication#150. Left: switch to `@swimresults/angular` 0.7.0 and remove its `overrides` once it is on npm. | U3 |
 | **U5** ManagerApplication | done | Same Angular version, Electron 35 → current, electron-forge. Test with real or replayed timing data. Changes to the Electron security model are a separate task from T1. Done with ManagerApplication#44: Angular 22, Electron 45, electron-forge 8. Needs macOS 13 or newer: say so on the download page at the release. Left: switch to `@swimresults/angular` 0.7.0 and remove its `overrides`; try it on Windows and macOS. | U3, A6 |
-| **U6** AndroidApplication | open | Libraries, swimresults-api v0.6.0 → current. | U1, B1 |
+| **U6** AndroidApplication | done | Libraries, swimresults-api v0.6.0 → current. Done with AndroidApplication#13. The Android Gradle plugin stays at 9.4 and `targetSdk` at 36. Left for a real phone: login, push, buying PLUS, live notification. | U1, B1 |
 | **U7** iOS apps | open | Swift packages, deployment targets, Swift 6 mode if A7 recommends it. | B1, A7 |
 | **U8** Server software | open | Keycloak, databases and the other images; details in the private repo. Prepared on dev by an agent, run on production **by the owner**, after a backup that was restored once as a test. | A1 |
 
