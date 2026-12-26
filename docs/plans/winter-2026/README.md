@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 done, F2 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -139,7 +139,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 
 | Task | Status | Repos | Goal | Effort |
 |---|---|---|---|---|
-| **F1** Event list in the web app | open | WebApplication | Jump to the current event, show the date, show when a start time isn't set | S |
+| **F1** Event list in the web app | done | WebApplication | Jump to the current event, show the date, show when a start time isn't set. WebApplication#151. Found: times of meetings until spring 2024 are shown 53 minutes late, fixed in swimresults-angular#11 | S |
 | **F2** Year switch for a meeting series | open | WebApplication, then iOS and Android | Open the same meeting of another year | M per app |
 | **F3** Android: all reasons | open | AndroidApplication | "Abgemeldet" and "aufgegeben" as on iOS | S |
 | **F4** SRM: correct results | open | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
