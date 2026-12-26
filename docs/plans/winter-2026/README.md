@@ -159,7 +159,7 @@ nothing.
 
 | Task | Status | What to do | Done when |
 |---|---|---|---|
-| **R1** Release | open | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. In swimresults-api: finish the draft #16, generate all clients, raise `tools/go.mod` to Go 1.27 (else the check can't read the services). | Owner has merged, deployed and submitted the apps |
+| **R1** Release | in progress | Full run on dev with a test meeting: create, import, live timing, all apps. Then prepare the `develop` → `master` PRs, providers first. Update `docs/architecture.md`, `docs/repos.md` and the private findings. Prepare the store releases. In swimresults-api: finish the draft #16, generate all clients, raise `tools/go.mod` to Go 1.27 (else the check can't read the services). | Owner has merged, deployed and submitted the apps |
 
 ## Left over from earlier plans
 
