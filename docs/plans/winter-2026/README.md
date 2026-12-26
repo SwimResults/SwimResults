@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#4, service-core#4, swimresults-angular#11), U4 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#4, service-core#4, swimresults-angular#11), U4 done, U5 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -107,7 +107,7 @@ and check the current versions when you start.
 | **U1** Safety net | done | CI for service-core, AndroidApplication, Homepage, DownloadPage and Livestreaming (iosManagerApplication: build with its #4, tests are left for U7). Dependabot alerts and grouped updates in all repos. Update the GitHub Actions (checkout v3, setup-go v3, setup-node v3 are in use). | B2 |
 | **U2** Go | done | service-core first, then all services: Go 1.24 → current, Gin, Mongo driver, service-core v0.10.0, swimresults-api clients. Decided: stay on Mongo driver 1.17 (still gets fixes, no finding needs v2, and v2 would change over 100 files); Lenex parser stays on 0.2.2. service-core#4 has the same updates; tag v0.11.0 after merging it, then update the services. | U1 |
 | **U3** swimresults-angular | in review | Angular 20 → the newest major that all dependencies support, then release. Also remove the log lines (`BaseService.log`, `getLapTimes`) and pass on the HTTP status of errors (left over from X8). All in swimresults-angular#11: merge it and tag v0.7.0. It works with Angular 20 to 22 (chosen target: 22), but is still built with 20; raise the build after U4 and U5. Until 0.7.0 is on npm, U4 and U5 can use 0.6.0 with an npm override. | U1 |
-| **U4** WebApplication | open | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. | U3 |
+| **U4** WebApplication | done | Same Angular version, ngx-translate (v14), angular-oauth2-oidc, test setup. Done with WebApplication#150. Left: switch to `@swimresults/angular` 0.7.0 and remove its `overrides` once it is on npm. | U3 |
 | **U5** ManagerApplication | open | Same Angular version, Electron 35 → current, electron-forge. Test with real or replayed timing data. Changes to the Electron security model are a separate task from T1. | U3, A6 |
 | **U6** AndroidApplication | open | Libraries, swimresults-api v0.6.0 → current. | U1, B1 |
 | **U7** iOS apps | open | Swift packages, deployment targets, Swift 6 mode if A7 recommends it. | B1, A7 |
