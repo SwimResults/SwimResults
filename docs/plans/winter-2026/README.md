@@ -1,6 +1,6 @@
 # Plan: winter 2026 improvements
 
-Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F5 done, F6 is next · Created 2026-12-20 · Repos: all
+Status: **phase 1 done**, T1 list proposed, X1 done for the services, X2 to X12, U1 and U2 done, U3 ready for release (open for the owner: iosManagerApplication#5 (contains #4), service-core#4, swimresults-angular#11), U4 to U7 done, U8 prepared (the owner runs it: infrastructure#4, #5, keycloak#1), F1 to F5 done, F6 done in the services (apps wait for swimresults-api#16), F7 is next · Created 2026-12-20 · Repos: all
 
 Goal: over the Christmas holidays, update old versions, fix known issues, improve security, and build new features and
 quality-of-life improvements. Analysis comes first, then the owner decides what gets built.
@@ -144,7 +144,7 @@ wait for an answer say so. Everything not listed is "later". Private security it
 | **F3** Android: all reasons | done | AndroidApplication | "Abgemeldet" and "aufgegeben" as on iOS | S |
 | **F4** SRM: correct results | done | ManagerApplication, start-service | Change a result, move it to another swimmer | M |
 | **F5** Import with a report first | done | import-service, ManagerApplication | Show all changes, then choose. Plan: [import-report.md](import-report.md). Result: import-service#68, ManagerApplication#46; unreadable PDF rows (A3-11) are listed too; spec in the draft swimresults-api#16, for R1 | L |
-| **F6** More push messages | open | user-, start-service, apps | Own start soon, new result. After X5 | M |
+| **F6** More push messages | services done, apps waiting | user-, start-service, apps | "Own start soon" already existed (15 minutes before, own athlete and favourites). New: a message for a new result, no reminder for withdrawn starts, a new reminder if a heat moves by an hour or more (user-service#28, start-service#56). **Nobody gets result messages yet:** the iOS and Android app need the switch "Ergebnisse" (`settings.results`), and its field comes with the next swimresults-api release (spec in the draft swimresults-api#16). After that: the switch in both apps, device test by the owner | M |
 | **F7** SRM page on the homepage | open | Homepage | New screenshots and text (A9-4). After the SRM design is settled | M |
 
 **Later:** offline mode (A8-6), standalone Omega support, claiming an athlete account, team rankings, opening the start from a

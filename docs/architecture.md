@@ -113,7 +113,7 @@ token is not forwarded.
 | import-service | start-service (v0.6.0) | `start/import`, `result/import`, `heat/import`, `disqualification/import`, `ranking/import`, `rank/import`, heat start; `live/meet/:m/data` on every EasyWK/ALGE request (throttled to 1 per meeting per 10 s) | `SR_IMPORT_START_URL` |
 | start-service | athlete-service (v0.3.0) | athlete by name+year, team by name | `SR_START_ATHLETE_URL` |
 | start-service | meeting-service (v0.3.0) | events of a meeting; meeting by id and the meeting list for the live status (state, warnings, push channel; cached 30 s / 60 s) | `SR_START_MEETING_URL` |
-| start-service | user-service (v0.3.0) | heat-start notifications, live status broadcasts to Live Activities (`notification/broadcast/meeting/:m`) | `SR_START_USER_URL` |
+| start-service | user-service (v0.3.0) | push messages: start soon (15 min before) and new result (once per start, 1 min after its first final time, only heats of the last 3 h), live status broadcasts to Live Activities (`notification/broadcast/meeting/:m`) | `SR_START_USER_URL` |
 | user-service | meeting-service (v0.3.0) | meetings (cached at startup) | `SR_USER_MEETING_URL` |
 | user-service | athlete-service (v0.3.0) | athletes | `SR_USER_ATHLETE_URL` |
 | meeting-service | DownloadPage (plain HTTP, no generated client) | store and delete organiser uploads: `PUT\|DELETE _internal/files.php` | `SR_MEETING_DOWNLOAD_URL` |
